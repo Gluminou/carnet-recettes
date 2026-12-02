@@ -385,6 +385,13 @@ var SHOP_CANON = {
   "Sauce de soja sucrée":["Sweet bean sauce","sc"],
   "Tofu fermenté rouge":["Red fermented bean curd","sc"],
   "Câpres":["Capers","sc"],
+  "Saucisses fumées":["Smoked sausages","vp"],
+  "Ananas":["Pineapple","lg"],
+  "Sucre roux":["Brown sugar","ep"],
+  "Gousse de vanille":["Vanilla pod","ep"],
+  "Amandes effilées":["Flaked almonds","ep"],
+  "Rhum ambré":["Amber rum","ep"],
+  "Glace à la vanille":["Vanilla ice cream","cr"],
   "Tomates fraîches":["Fresh tomatoes","lg"],
   "Tomates concassées":["Chopped tomatoes","ep"],
   "Concentré de tomate":["Tomato paste","ep"],
@@ -579,6 +586,13 @@ var SHOP_ZH = {
   "Sauce de soja sucrée": ["甜麵醬","tián miàn jiàng","甜面酱"],
   "Tofu fermenté rouge": ["南乳","nánrǔ","红腐乳"],
   "Câpres": ["酸豆","suāndòu","刺山柑"],
+  "Saucisses fumées": ["煙燻香腸","yānxūn xiāngcháng","烟熏香肠"],
+  "Ananas": ["菠蘿","bōluó","菠萝"],
+  "Sucre roux": ["黃糖","huángtáng","红糖"],
+  "Gousse de vanille": ["雲呢拿豆莢","yúnnīná dòujiá","香草荚"],
+  "Amandes effilées": ["杏仁片","xìngrén piàn","杏仁片"],
+  "Rhum ambré": ["冧酒","lǐn jiǔ","朗姆酒"],
+  "Glace à la vanille": ["雲呢拿雪糕","yúnnīná xuěgāo","香草冰淇淋"],
   "Tomates fraîches": ["番茄","fānqié","番茄"],
   "Tomates concassées": ["罐頭番茄粒","guàntóu fānqié lì","罐装番茄丁"],
   "Concentré de tomate": ["茄膏","qiégāo","番茄膏"],
@@ -792,6 +806,10 @@ var SHOP_ALIAS = {
   "Tofu fermenté rouge":"Tofu fermenté rouge","Doubanjiang":"Doubanjiang de Pixian",
   "Vinaigre de riz":"Vinaigre de riz blanc","Fécule de maïs":"Maïzena",
   "Câpres":"Câpres","Huile d'olive vierge extra":"Huile d'olive",
+  "Saucisses fumées":"Saucisses fumées","Piment oiseau":"Piments frais",
+  "Ananas mûr":"Ananas","Sucre roux":"Sucre roux","Gousse de vanille":"Gousse de vanille",
+  "Rhum ambré":"Rhum ambré","Citron vert":"Citrons verts","Amandes effilées":"Amandes effilées",
+  "Glace à la vanille":"Glace à la vanille","Farine T55":"Farine","Sucre semoule":"Sucre",
   "Tomates mûres":"Tomates fraîches","Tomates fraîches":"Tomates fraîches",
   "Tomates concassées":"Tomates concassées",
   "Concentré de tomate":"Concentré de tomate",
@@ -902,7 +920,7 @@ var QTY_NAMES = {
    La base d'une recette est le premier nombre de son rendement : « 3 pers. »,
    « 18 cookies », « 1,5 l ». Sans rendement annoncé, le carnet est écrit pour
    trois. Le choix de l'utilisateur est gardé par recette et se synchronise. */
-var YIELDS = { fondboeuf:[0.5,1,1.5,2,3], cookies:[9,18,27,36], donuts:[6,12,18,24] };
+var YIELDS = { fondboeuf:[0.5,1,1.5,2,3], cookies:[9,18,27,36], donuts:[6,12,18,24], crepes:[6,12,18,24] };
 var SERVES_OPTS = [1,2,3,4,5,6,7,8];
 
 function readServes(){ try{ return JSON.parse(localStorage.getItem('carnet-serves')||'{}') || {}; }catch(e){ return {}; } }
