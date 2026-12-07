@@ -392,6 +392,17 @@ var SHOP_CANON = {
   "Amandes effilées":["Flaked almonds","ep"],
   "Rhum ambré":["Amber rum","ep"],
   "Glace à la vanille":["Vanilla ice cream","cr"],
+  "Hauts de cuisse de poulet désossés":["Boneless chicken thighs","vp"],
+  "Rumsteck":["Rump steak","vp"],
+  "Lardons fumés":["Smoked bacon lardons","vp"],
+  "Bouquet garni":["Bouquet garni","lg"],
+  "Muscade":["Nutmeg","ep"],
+  "Jaunes d'œuf":["Egg yolks","cr"],
+  "Chapelure japonaise":["Panko breadcrumbs","ep"],
+  "Sauce Worcestershire":["Worcestershire sauce","sc"],
+  "Gingembre rouge mariné":["Pickled red ginger","sc"],
+  "Aonori":["Aonori","ep"],
+  "Nouilles jaunes fraîches":["Fresh yellow noodles","ep"],
   "Tomates fraîches":["Fresh tomatoes","lg"],
   "Tomates concassées":["Chopped tomatoes","ep"],
   "Concentré de tomate":["Tomato paste","ep"],
@@ -593,6 +604,17 @@ var SHOP_ZH = {
   "Amandes effilées": ["杏仁片","xìngrén piàn","杏仁片"],
   "Rhum ambré": ["冧酒","lǐn jiǔ","朗姆酒"],
   "Glace à la vanille": ["雲呢拿雪糕","yúnnīná xuěgāo","香草冰淇淋"],
+  "Hauts de cuisse de poulet désossés": ["去骨雞髀","qùgǔ jībì","去骨鸡腿肉"],
+  "Rumsteck": ["牛冧肉","niú lǐn ròu","牛霖肉"],
+  "Lardons fumés": ["煙肉粒","yānròu lì","培根粒"],
+  "Bouquet garni": ["香草束","xiāngcǎo shù","香草束"],
+  "Muscade": ["豆蔻粉","dòukòu fěn","肉豆蔻粉"],
+  "Jaunes d'œuf": ["蛋黃","dànhuáng","蛋黄"],
+  "Chapelure japonaise": ["日式麵包糠","rìshì miànbāo kāng","日式面包糠"],
+  "Sauce Worcestershire": ["喼汁","jiézhī","辣酱油"],
+  "Gingembre rouge mariné": ["紅薑","hóngjiāng","红姜"],
+  "Aonori": ["青海苔","qīng hǎitái","青海苔"],
+  "Nouilles jaunes fraîches": ["油麵","yóumiàn","油面"],
   "Tomates fraîches": ["番茄","fānqié","番茄"],
   "Tomates concassées": ["罐頭番茄粒","guàntóu fānqié lì","罐装番茄丁"],
   "Concentré de tomate": ["茄膏","qiégāo","番茄膏"],
@@ -810,6 +832,20 @@ var SHOP_ALIAS = {
   "Ananas mûr":"Ananas","Sucre roux":"Sucre roux","Gousse de vanille":"Gousse de vanille",
   "Rhum ambré":"Rhum ambré","Citron vert":"Citrons verts","Amandes effilées":"Amandes effilées",
   "Glace à la vanille":"Glace à la vanille","Farine T55":"Farine","Sucre semoule":"Sucre",
+  "Hauts de cuisse de poulet désossés":"Hauts de cuisse de poulet désossés",
+  "Rumsteck ou tranche de bœuf":"Rumsteck","Rumsteck en fines tranches":"Rumsteck",
+  "Lardons fumés":"Lardons fumés","Poitrine de porc en fines tranches":"Poitrine de porc fraîche",
+  "Jambon cru en dés de 3 mm":"Jambon cru",
+  "Poireau":"Poireau","Bouquet garni":"Bouquet garni","Muscade":"Muscade",
+  "Jaunes d'œuf":"Jaunes d'œuf","Blanc d'œuf":"Œufs","Jus de citron":"Citrons",
+  "Carotte en fines lamelles":"Carottes","Carotte en fines rondelles":"Carottes",
+  "Champignons de Paris en quartiers":"Champignons de Paris","Champignons de Paris hachés":"Champignons de Paris",
+  "Chou chinois ou chou pointu":"Chou chinois","Ciboule en tronçons de 4 cm":"Ciboule",
+  "Gingembre écrasé":"Gingembre","Pommes de terre":"Pommes de terre",
+  "Grosses pommes de terre à chair farineuse":"Pommes de terre",
+  "Chapelure japonaise":"Chapelure japonaise","Sauce Worcestershire":"Sauce Worcestershire",
+  "Gingembre rouge mariné":"Gingembre rouge mariné","Aonori ou nori en paillettes":"Aonori",
+  "Nouilles jaunes fraîches":"Nouilles jaunes fraîches",
   "Tomates mûres":"Tomates fraîches","Tomates fraîches":"Tomates fraîches",
   "Tomates concassées":"Tomates concassées",
   "Concentré de tomate":"Concentré de tomate",
@@ -920,7 +956,7 @@ var QTY_NAMES = {
    La base d'une recette est le premier nombre de son rendement : « 3 pers. »,
    « 18 cookies », « 1,5 l ». Sans rendement annoncé, le carnet est écrit pour
    trois. Le choix de l'utilisateur est gardé par recette et se synchronise. */
-var YIELDS = { fondboeuf:[0.5,1,1.5,2,3], cookies:[9,18,27,36], donuts:[6,12,18,24], crepes:[6,12,18,24] };
+var YIELDS = { fondboeuf:[0.5,1,1.5,2,3], cookies:[9,18,27,36], donuts:[6,12,18,24], crepes:[6,12,18,24], croquetas:[9,18,27,36] };
 var SERVES_OPTS = [1,2,3,4,5,6,7,8];
 
 function readServes(){ try{ return JSON.parse(localStorage.getItem('carnet-serves')||'{}') || {}; }catch(e){ return {}; } }
@@ -1589,9 +1625,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.4.0";
-const APP_DATE="2026-11-27";
-const APP_VERSION="202611270651";
+const APP_RELEASE="1.5.0";
+const APP_DATE="2026-12-07";
+const APP_VERSION="202612070423";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
