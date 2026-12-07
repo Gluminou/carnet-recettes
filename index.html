@@ -345,6 +345,10 @@ var SHOP_CANON = {
   "Riz jasmin":["Jasmine rice","ep"],
   "Ananas":["Pineapple","lg"],
   "Nouilles jaunes fraîches":["Fresh yellow noodles","ep"],
+  "Nouilles jaunes épaisses":["Thick yellow noodles","ep"],
+  "Poudre de poisson séché":["Dried flounder powder","ep"],
+  "Lard de dos de porc":["Pork back fat","vp"],
+  "Sambal belacan":["Sambal belacan","sc"],
   "Concombre":["Cucumber","lg"],
   "Pousses de soja":["Bean sprouts","lg"],
   "Graines de sésame grillées":["Toasted sesame seeds","ep"],
@@ -400,7 +404,6 @@ var SHOP_CANON = {
   "Tofu fermenté rouge":["Red fermented bean curd","sc"],
   "Câpres":["Capers","sc"],
   "Saucisses fumées":["Smoked sausages","vp"],
-  "Ananas":["Pineapple","lg"],
   "Sucre roux":["Brown sugar","ep"],
   "Gousse de vanille":["Vanilla pod","ep"],
   "Amandes effilées":["Flaked almonds","ep"],
@@ -416,7 +419,6 @@ var SHOP_CANON = {
   "Sauce Worcestershire":["Worcestershire sauce","sc"],
   "Gingembre rouge mariné":["Pickled red ginger","sc"],
   "Aonori":["Aonori","ep"],
-  "Nouilles jaunes fraîches":["Fresh yellow noodles","ep"],
   "Tomates fraîches":["Fresh tomatoes","lg"],
   "Tomates concassées":["Chopped tomatoes","ep"],
   "Concentré de tomate":["Tomato paste","ep"],
@@ -557,6 +559,10 @@ var SHOP_ZH = {
   "Riz jasmin": ["泰國香米","Tàiguó xiāngmǐ","泰国香米"],
   "Ananas": ["菠蘿","bōluó","菠萝"],
   "Nouilles jaunes fraîches": ["鹼水麵","jiǎnshuǐmiàn","碱水面"],
+  "Nouilles jaunes épaisses": ["粗麵","cūmiàn","粗面"],
+  "Poudre de poisson séché": ["大地魚粉","dàdìyú fěn","大地鱼粉"],
+  "Lard de dos de porc": ["豬背脂","zhū bèi zhī","猪背油"],
+  "Sambal belacan": ["馬來蝦醬辣椒","Mǎlái xiājiàng làjiāo","马来虾酱辣椒"],
   "Concombre": ["青瓜","qīngguā","黄瓜"],
   "Pousses de soja": ["豆芽","dòuyá","豆芽"],
   "Graines de sésame grillées": ["熟芝麻","shú zhīma","熟芝麻"],
@@ -612,7 +618,6 @@ var SHOP_ZH = {
   "Tofu fermenté rouge": ["南乳","nánrǔ","红腐乳"],
   "Câpres": ["酸豆","suāndòu","刺山柑"],
   "Saucisses fumées": ["煙燻香腸","yānxūn xiāngcháng","烟熏香肠"],
-  "Ananas": ["菠蘿","bōluó","菠萝"],
   "Sucre roux": ["黃糖","huángtáng","红糖"],
   "Gousse de vanille": ["雲呢拿豆莢","yúnnīná dòujiá","香草荚"],
   "Amandes effilées": ["杏仁片","xìngrén piàn","杏仁片"],
@@ -628,7 +633,6 @@ var SHOP_ZH = {
   "Sauce Worcestershire": ["喼汁","jiézhī","辣酱油"],
   "Gingembre rouge mariné": ["紅薑","hóngjiāng","红姜"],
   "Aonori": ["青海苔","qīng hǎitái","青海苔"],
-  "Nouilles jaunes fraîches": ["油麵","yóumiàn","油面"],
   "Tomates fraîches": ["番茄","fānqié","番茄"],
   "Tomates concassées": ["罐頭番茄粒","guàntóu fānqié lì","罐装番茄丁"],
   "Concentré de tomate": ["茄膏","qiégāo","番茄膏"],
@@ -768,7 +772,6 @@ var SHOP_ALIAS = {
 
   "Riz jasmin":"Riz jasmin",
   "Ananas frais en morceaux":"Ananas",
-  "Nouilles jaunes fraîches":"Nouilles jaunes fraîches",
   "Concombre en julienne":"Concombre",
   "Carottes en julienne":"Carottes",
   "Pousses de soja":"Pousses de soja",
@@ -805,7 +808,6 @@ var SHOP_ALIAS = {
   "Sucre candi":"Sucre candi",
   "Chocolat noir 60 à 70 %, haché au couteau":"Chocolat noir",
   "Cacahuètes grillées non salées":"Cacahuètes grillées non salées",
-  "Cacahuètes grillées non salées, concassées":"Cacahuètes grillées non salées",
   "Champignons noirs séchés":"Champignons noirs séchés",
   "Champignons shiitake séchés":"Shiitake séchés",
   "Pousses de bambou en lanières":"Pousses de bambou",
@@ -860,6 +862,12 @@ var SHOP_ALIAS = {
   "Chapelure japonaise":"Chapelure japonaise","Sauce Worcestershire":"Sauce Worcestershire",
   "Gingembre rouge mariné":"Gingembre rouge mariné","Aonori ou nori en paillettes":"Aonori",
   "Nouilles jaunes fraîches":"Nouilles jaunes fraîches",
+  "Nouilles jaunes épaisses":"Nouilles jaunes épaisses",
+  "Poudre de poisson séché":"Poudre de poisson séché",
+  "Lard de dos de porc en dés de 1 cm":"Lard de dos de porc",
+  "Sambal belacan":"Sambal belacan",
+  "Crevettes crues décortiquées":"Crevettes décortiquées",
+  "Chou chinois en morceaux de 4 cm":"Chou chinois",
   "Grosses tomates rondes":"Tomates fraîches",
   "Tomates mûres":"Tomates fraîches","Tomates fraîches":"Tomates fraîches",
   "Tomates concassées":"Tomates concassées",
@@ -1640,9 +1648,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.5.1";
+const APP_RELEASE="1.6.0";
 const APP_DATE="2026-12-07";
-const APP_VERSION="202612070645";
+const APP_VERSION="202612071318";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
