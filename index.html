@@ -102,10 +102,10 @@ main{padding-block:18px 56px}
 .item.on .dot svg{opacity:1}
 .item-body{flex:1;min-width:0}
 .item-n{font-size:14.5px}
-a.item-n{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px}
-a.item-n .mg{flex:none;width:10px;height:10px;align-self:center;opacity:.38;stroke:currentColor;stroke-width:2.2;fill:none}
-a.item-n:hover .mg,a.item-n:focus-visible .mg{opacity:.9;color:var(--accent)}
-.item.on a.item-n{color:var(--ink-3);text-decoration:line-through}
+a.look{appearance:none;flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink-3);width:31px;height:31px;border-radius:5px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+a.look svg{width:14px;height:14px;display:block;stroke:currentColor;stroke-width:2.2;fill:none}
+a.look:hover,a.look:focus-visible{color:var(--accent);border-color:var(--accent)}
+.item.on a.look{opacity:.45}
 .item.on .item-n{color:var(--ink-3);text-decoration:line-through}
 .cart{appearance:none;flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink-3);width:31px;height:31px;border-radius:5px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cart svg{width:15px;height:15px;display:block}
@@ -123,8 +123,6 @@ a.item-n:hover .mg,a.item-n:focus-visible .mg{opacity:.9;color:var(--accent)}
 .cart.rm:hover{color:var(--accent);background:var(--accent-soft);border-radius:5px}
 .qty{flex:0 0 auto;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;padding-top:1px;text-align:right;max-width:46%}
 .item.on .qty{color:var(--ink-3)}
-.hanzi{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 9px;background:var(--accent-soft);color:var(--accent);border-radius:3px;text-decoration:none;font-family:var(--font-cjk);font-size:15px;font-weight:500;line-height:1.3}
-.hanzi .ar{font-family:var(--font-sans);font-size:10px;font-weight:600;opacity:.75}
 .tip{font-size:12.5px;color:var(--ink-2);margin-top:4px}
 
 .step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -143,7 +141,7 @@ a.item-n:hover .mg,a.item-n:focus-visible .mg{opacity:.9;color:var(--accent)}
 .reset{display:block;width:100%;margin-top:20px;padding:11px;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink-2);font-family:var(--font-sans);font-size:13px;cursor:pointer}
 .reset:hover{border-color:var(--ink-3);color:var(--ink)}
 .py{font-family:var(--font-sans);font-style:italic;font-size:.82em;font-weight:400;letter-spacing:0;color:var(--ink-3);margin-left:.4em;white-space:nowrap}
-.hanzi .py,.pill.cjk .py{color:currentColor;opacity:.72}
+.pill.cjk .py{color:currentColor;opacity:.72}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -217,7 +215,7 @@ var UI={
  fr:{brand:"Carnet de cuisine",count:"recettes",tabs:["Ingrédients","Préparation"],
      serves:"3 pers.",prep:"Prep",cook:"Cuisson",method:"Préparation",steps:"étapes",
      resetC:"Tout décocher",resetS:"Décocher toutes les étapes",
-     photo:"photo",dishPh:"Photos du plat",pick:"Choisir une recette",lang:"Langue",
+     dishPh:"Photos du plat",pick:"Choisir une recette",lang:"Langue",
      servesL:"Pour combien",scaleW:"Quantités recalculées. Les temps, la poêle et la cocotte, eux, ne suivent pas : prévoyez plus grand ou deux fournées.",
      tabC:"Courses",add:"Tout ajouter aux courses",added:"Tout retirer des courses",
      cartL:"Ajouter aux courses",rmL:"Retirer de la liste",
@@ -228,7 +226,7 @@ var UI={
  en:{brand:"Recipe book",count:"recipes",tabs:["Ingredients","Method"],
      serves:"serves 3",prep:"Prep",cook:"Cook",method:"Method",steps:"steps",
      resetC:"Clear all",resetS:"Clear all steps",
-     photo:"photo",dishPh:"Photos of the dish",pick:"Choose a recipe",lang:"Language",
+     dishPh:"Photos of the dish",pick:"Choose a recipe",lang:"Language",
      servesL:"How many",scaleW:"Quantities rescaled. Times, pans and pots do not follow: use something bigger, or cook in two batches.",
      tabC:"Shopping",add:"Add everything to the list",added:"Remove everything from the list",
      cartL:"Add to shopping list",rmL:"Remove from the list",
@@ -239,7 +237,7 @@ var UI={
  zh:{brand:"菜谱本",count:"道菜",tabs:["食材","做法"],
      serves:"3人份",prep:"准备",cook:"烹饪",method:"做法",steps:"步骤",
      resetC:"全部取消",resetS:"取消所有步骤",
-     photo:"图片",dishPh:"菜品图片",pick:"选择菜谱",lang:"语言",
+     dishPh:"菜品图片",pick:"选择菜谱",lang:"语言",
      servesL:"做几人份",scaleW:"分量已重新计算。时间、锅具不会跟着变：请换大一点的锅，或者分两锅做。",
      tabC:"购物",add:"全部加入购物清单",added:"全部移出购物清单",
      cartL:"加入购物清单",rmL:"从清单移除",
@@ -1214,10 +1212,10 @@ function render(id){
     grp[1].forEach(function(it,ii){
       var o=it[2]||{}, k=key(id,'i',n), sh=shoppable(id,gi,ii);
       ing+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+gi+'">'+CHECK+
-           '<div class="item-body">'+ingLink(ingQuery(id,gi,ii,it[0]),it[0])+
-           (o.h?'<a class="hanzi" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(o.h)+'" target="_blank" rel="noopener">'+o.h+' <span class="ar">'+U.photo+'</span></a>':'')+
+           '<div class="item-body"><div class="item-n">'+it[0]+'</div>'+
            (o.t?'<div class="tip">'+o.t+'</div>':'')+
            '</div><span class="qty">'+qtyShown(id,gi,ii)+'</span>'+
+           lookBtn(ingQuery(id,gi,ii,it[0]))+
            (sh?'<button class="cart'+(inBasket(id,gi,ii)?' on':'')+'" data-b="'+gi+'|'+ii+'" title="'+U.cartL+'" aria-label="'+U.cartL+'">'+CART+'</button>':'')+
            '</div>';
       n++;
@@ -1363,7 +1361,7 @@ function setQty(canon, unite, valeur){
 
 /* Un ingrédient entre dans la liste s'il a un nom canonique et qu'il
    s'achète : l'eau et les os à bouillon n'ont rien à y faire. */
-var MAG='<svg class="mg" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+var MAG='<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 function ingQuery(id,g,i,shown){
   var rf=R_FR[id], raw=(rf&&rf.g[g]&&rf.g[g][1][i])?rf.g[g][1][i][0]:'';
   var canon=SHOP_ALIAS[raw]||'', q='';
@@ -1372,9 +1370,9 @@ function ingQuery(id,g,i,shown){
   else { q=canon||raw||shown; }
   return q;
 }
-function ingLink(q,label){
-  return '<a class="item-n" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q)+
-         '" target="_blank" rel="noopener" title="'+U.dishPh+'">'+label+MAG+'</a>';
+function lookBtn(q){
+  return '<a class="look" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q)+
+         '" target="_blank" rel="noopener" title="'+U.dishPh+'" aria-label="'+U.dishPh+'">'+MAG+'</a>';
 }
 function shoppable(id,g,i){
   var r=R_FR[id]; if(!r||!r.g[g]||!r.g[g][1][i]) return false;
@@ -1531,10 +1529,11 @@ function renderCourses(){
     sec.rows.forEach(function(r,i){
       var k=key('shop',sec.cat,i);
       h+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+sec.cat+'">'+CHECK+
-         '<div class="item-body">'+ingLink(r.name,r.name)+
+         '<div class="item-body"><div class="item-n">'+r.name+'</div>'+
          (r.zh && LANG!=='zh'?'<div class="zh">'+r.zh+'</div>':'')+
          '<div class="srcs">'+r.src.join(', ')+'</div></div>'+
          '<span class="qty">'+rowQtyHtml(r.canon, r.parts)+'</span>'+
+         lookBtn(r.name)+
          '<button class="cart rm" data-rk="'+r.keys.join(';')+'" title="'+U.rmL+'" aria-label="'+U.rmL+'">\u00d7</button></div>';
       total++;
     });
@@ -1553,7 +1552,7 @@ function renderCourses(){
   });
   el.querySelectorAll('.item').forEach(function(it){
     it.addEventListener('click',function(ev){
-      if(ev.target.closest('.cart'))return;
+      if(ev.target.closest('a')||ev.target.closest('.cart'))return;
       var on=!it.classList.contains('on');
       it.classList.toggle('on',on); set(it.dataset.k,on); cCounts();
     });
@@ -1723,9 +1722,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.9.0";
+const APP_RELEASE="1.10.0";
 const APP_DATE="2026-12-12";
-const APP_VERSION="202612121205";
+const APP_VERSION="202612121233";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
