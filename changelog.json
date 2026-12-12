@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.7.1",
+    "date": "2026-12-12",
+    "notes": [
+      "Le pinyin revient sur trois ingrédients où il manquait"
+    ]
+  },
+  {
     "version": "1.7.0",
     "date": "2026-12-12",
     "notes": [
