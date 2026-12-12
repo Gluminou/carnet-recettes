@@ -1,8 +1,8 @@
 {
-  "v": "202612120910",
-  "version": "1.7.2",
+  "v": "202612121003",
+  "version": "1.8.0",
   "date": "2026-12-12",
   "notes": [
-    "sync.js et check-common.mjs reviennent aux copies communes"
+    "Un lien Photos du plat sur chaque fiche"
   ]
 }

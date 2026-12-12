@@ -57,6 +57,8 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .pill{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--surface-2);color:var(--ink-2);padding:4px 9px;border-radius:3px}
 .pill.sv{padding:0;background:none}
+a.pill.ph{display:inline-flex;align-items:center;gap:5px;text-decoration:none;background:var(--accent-soft);color:var(--accent);font-weight:600}
+a.pill.ph svg{width:11px;height:11px;flex:none;stroke:currentColor;stroke-width:2;fill:none}
 .pill.sv select{font:inherit;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);font-weight:600;border:0;border-radius:3px;padding:4px 20px 4px 9px;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
 .pill.sv select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .scale-w{font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:6px;padding:8px 10px;margin:12px 0 0}
@@ -211,7 +213,7 @@ var UI={
  fr:{brand:"Carnet de cuisine",count:"recettes",tabs:["Ingrédients","Préparation"],
      serves:"3 pers.",prep:"Prep",cook:"Cuisson",method:"Préparation",steps:"étapes",
      resetC:"Tout décocher",resetS:"Décocher toutes les étapes",
-     photo:"photo",pick:"Choisir une recette",lang:"Langue",
+     photo:"photo",dishPh:"Photos du plat",pick:"Choisir une recette",lang:"Langue",
      servesL:"Pour combien",scaleW:"Quantités recalculées. Les temps, la poêle et la cocotte, eux, ne suivent pas : prévoyez plus grand ou deux fournées.",
      tabC:"Courses",add:"Tout ajouter aux courses",added:"Tout retirer des courses",
      cartL:"Ajouter aux courses",rmL:"Retirer de la liste",
@@ -222,7 +224,7 @@ var UI={
  en:{brand:"Recipe book",count:"recipes",tabs:["Ingredients","Method"],
      serves:"serves 3",prep:"Prep",cook:"Cook",method:"Method",steps:"steps",
      resetC:"Clear all",resetS:"Clear all steps",
-     photo:"photo",pick:"Choose a recipe",lang:"Language",
+     photo:"photo",dishPh:"Photos of the dish",pick:"Choose a recipe",lang:"Language",
      servesL:"How many",scaleW:"Quantities rescaled. Times, pans and pots do not follow: use something bigger, or cook in two batches.",
      tabC:"Shopping",add:"Add everything to the list",added:"Remove everything from the list",
      cartL:"Add to shopping list",rmL:"Remove from the list",
@@ -233,7 +235,7 @@ var UI={
  zh:{brand:"菜谱本",count:"道菜",tabs:["食材","做法"],
      serves:"3人份",prep:"准备",cook:"烹饪",method:"做法",steps:"步骤",
      resetC:"全部取消",resetS:"取消所有步骤",
-     photo:"图片",pick:"选择菜谱",lang:"语言",
+     photo:"图片",dishPh:"菜品图片",pick:"选择菜谱",lang:"语言",
      servesL:"做几人份",scaleW:"分量已重新计算。时间、锅具不会跟着变：请换大一点的锅，或者分两锅做。",
      tabC:"购物",add:"全部加入购物清单",added:"全部移出购物清单",
      cartL:"加入购物清单",rmL:"从清单移除",
@@ -1196,6 +1198,10 @@ function render(id){
         '<span class="pill sv"><select id="serves" aria-label="'+U.servesL+'">'+sv+'</select></span>'+
         '<span class="pill">'+U.prep+' '+r.prep+'</span><span class="pill">'+U.cook+' '+r.cook+'</span>';
   if(r.cjk) m+='<span class="pill cjk">'+r.cjk+'</span>';
+  var _rf=R_FR[id]||r, _q=_rf.cjk ? (LANG==='zh' ? r.n : _rf.cjk) : _rf.n;
+  m+='<a class="pill ph" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(_q)+
+     '" target="_blank" rel="noopener" title="'+U.dishPh+'" aria-label="'+U.dishPh+'">'+
+     '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>'+U.dishPh+'</a>';
   document.getElementById('meta').innerHTML=pin(m);
 
   var n=0, gi=0, ing='';
@@ -1700,9 +1706,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.7.2";
+const APP_RELEASE="1.8.0";
 const APP_DATE="2026-12-12";
-const APP_VERSION="202612120910";
+const APP_VERSION="202612121003";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
