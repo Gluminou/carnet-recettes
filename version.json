@@ -1,8 +1,8 @@
 {
-  "v": "202612120901",
-  "version": "1.7.1",
+  "v": "202612120910",
+  "version": "1.7.2",
   "date": "2026-12-12",
   "notes": [
-    "Le pinyin revient sur trois ingrédients où il manquait"
+    "sync.js et check-common.mjs reviennent aux copies communes"
   ]
 }
