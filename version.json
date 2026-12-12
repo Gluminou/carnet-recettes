@@ -1,8 +1,8 @@
 {
-  "v": "202612121003",
-  "version": "1.8.0",
+  "v": "202612121205",
+  "version": "1.9.0",
   "date": "2026-12-12",
   "notes": [
-    "Un lien Photos du plat sur chaque fiche"
+    "Chaque ingrédient ouvre une recherche d'images"
   ]
 }

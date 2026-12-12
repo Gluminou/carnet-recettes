@@ -102,6 +102,10 @@ main{padding-block:18px 56px}
 .item.on .dot svg{opacity:1}
 .item-body{flex:1;min-width:0}
 .item-n{font-size:14.5px}
+a.item-n{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px}
+a.item-n .mg{flex:none;width:10px;height:10px;align-self:center;opacity:.38;stroke:currentColor;stroke-width:2.2;fill:none}
+a.item-n:hover .mg,a.item-n:focus-visible .mg{opacity:.9;color:var(--accent)}
+.item.on a.item-n{color:var(--ink-3);text-decoration:line-through}
 .item.on .item-n{color:var(--ink-3);text-decoration:line-through}
 .cart{appearance:none;flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink-3);width:31px;height:31px;border-radius:5px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cart svg{width:15px;height:15px;display:block}
@@ -1210,7 +1214,7 @@ function render(id){
     grp[1].forEach(function(it,ii){
       var o=it[2]||{}, k=key(id,'i',n), sh=shoppable(id,gi,ii);
       ing+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+gi+'">'+CHECK+
-           '<div class="item-body"><div class="item-n">'+it[0]+'</div>'+
+           '<div class="item-body">'+ingLink(ingQuery(id,gi,ii,it[0]),it[0])+
            (o.h?'<a class="hanzi" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(o.h)+'" target="_blank" rel="noopener">'+o.h+' <span class="ar">'+U.photo+'</span></a>':'')+
            (o.t?'<div class="tip">'+o.t+'</div>':'')+
            '</div><span class="qty">'+qtyShown(id,gi,ii)+'</span>'+
@@ -1359,6 +1363,19 @@ function setQty(canon, unite, valeur){
 
 /* Un ingrédient entre dans la liste s'il a un nom canonique et qu'il
    s'achète : l'eau et les os à bouillon n'ont rien à y faire. */
+var MAG='<svg class="mg" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+function ingQuery(id,g,i,shown){
+  var rf=R_FR[id], raw=(rf&&rf.g[g]&&rf.g[g][1][i])?rf.g[g][1][i][0]:'';
+  var canon=SHOP_ALIAS[raw]||'', q='';
+  if(LANG==='zh'){ q=(canon&&SHOP_ZH[canon]&&SHOP_ZH[canon][2])||shown; }
+  else if(LANG==='en'){ q=(canon&&SHOP_CANON[canon]&&SHOP_CANON[canon][0])||shown; }
+  else { q=canon||raw||shown; }
+  return q;
+}
+function ingLink(q,label){
+  return '<a class="item-n" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q)+
+         '" target="_blank" rel="noopener" title="'+U.dishPh+'">'+label+MAG+'</a>';
+}
 function shoppable(id,g,i){
   var r=R_FR[id]; if(!r||!r.g[g]||!r.g[g][1][i]) return false;
   var raw=r.g[g][1][i][0];
@@ -1514,7 +1531,7 @@ function renderCourses(){
     sec.rows.forEach(function(r,i){
       var k=key('shop',sec.cat,i);
       h+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+sec.cat+'">'+CHECK+
-         '<div class="item-body"><div class="item-n">'+r.name+'</div>'+
+         '<div class="item-body">'+ingLink(r.name,r.name)+
          (r.zh && LANG!=='zh'?'<div class="zh">'+r.zh+'</div>':'')+
          '<div class="srcs">'+r.src.join(', ')+'</div></div>'+
          '<span class="qty">'+rowQtyHtml(r.canon, r.parts)+'</span>'+
@@ -1706,9 +1723,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.8.0";
+const APP_RELEASE="1.9.0";
 const APP_DATE="2026-12-12";
-const APP_VERSION="202612121003";
+const APP_VERSION="202612121205";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
