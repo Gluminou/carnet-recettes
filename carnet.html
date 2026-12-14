@@ -1183,7 +1183,12 @@ function applyLang(){
   document.getElementById('pick').setAttribute('aria-label', U.pick);
 }
 
-function key(id,kind,i){return 'ck-'+id+'-'+kind+'-'+i;}
+/* En mode courses, les cases cochées restent sur l'appareil : préfixe hk-,
+   que APP_SYNC ne transporte pas. Les ratures de l'aide ménagère ne partent
+   donc nulle part, et une case cochée ailleurs ne vient pas effacer les
+   siennes au milieu du marché. */
+var CK = HELPER ? 'hk-' : 'ck-';
+function key(id,kind,i){return CK+id+'-'+kind+'-'+i;}
 function get(k){try{return localStorage.getItem(k)==='1';}catch(e){return false;}}
 function set(k,v){try{localStorage.setItem(k,v?'1':'0');}catch(e){}}
 
@@ -1527,7 +1532,7 @@ function renderCourses(){
   L.forEach(function(sec){
     h+='<div class="sec"><div class="sec-h"><span class="sec-t">'+sec.label+'</span><span class="sec-n" data-c="'+sec.cat+'"></span></div>';
     sec.rows.forEach(function(r,i){
-      var k='ck-shop-'+r.canon.replace(/\s+/g,'_');
+      var k=CK+'shop-'+r.canon.replace(/\s+/g,'_');
       h+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+sec.cat+'">'+CHECK+
          '<div class="item-body"><div class="item-n">'+r.name+'</div>'+
          (r.zh && LANG!=='zh'?'<div class="zh">'+r.zh+'</div>':'')+
@@ -1723,9 +1728,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.11.0";
+const APP_RELEASE="1.11.1";
 const APP_DATE="2026-12-14";
-const APP_VERSION="202612140649";
+const APP_VERSION="202612140654";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
