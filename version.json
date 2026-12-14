@@ -1,8 +1,8 @@
 {
-  "v": "202612140654",
-  "version": "1.11.1",
+  "v": "202612141009",
+  "version": "1.11.2",
   "date": "2026-12-14",
   "notes": [
-    "Les ratures du mode courses restent sur l'appareil"
+    "Le mode courses reprend la liste partagée à zéro"
   ]
 }

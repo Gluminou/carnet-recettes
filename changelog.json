@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.11.2",
+    "date": "2026-12-14",
+    "notes": [
+      "Le mode courses reprend la liste partagée à zéro"
+    ]
+  },
+  {
     "version": "1.11.1",
     "date": "2026-12-14",
     "notes": [

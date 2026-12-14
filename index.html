@@ -1174,7 +1174,17 @@ function qtyMerge(sum){
 var HELPER=false;
 try{
   var _q=new URL(location.href).searchParams.get('helper');
-  if(_q==='1') localStorage.setItem('carnet-role','helper');
+  if(_q==='1'){
+    localStorage.setItem('carnet-role','helper');
+    /* Reprise à zéro de la liste : cet appareil a pu, avant de passer en mode
+       courses, ajouter des recettes de son côté. Comme il n'écrit pas dans le
+       fichier partagé, ces ajouts ne partent jamais et la fusion les garde
+       indéfiniment. On efface donc la liste locale, les quantités et la
+       mémoire de synchronisation, pour que le prochain tour reprenne la liste
+       partagée telle quelle. */
+    ['carnet-basket','carnet-qty','carnet-serves','gsync.state.carnet-recettes'].forEach(function(k){ localStorage.removeItem(k); });
+    Object.keys(localStorage).filter(function(k){ return k.indexOf('ck-')===0; }).forEach(function(k){ localStorage.removeItem(k); });
+  }
   else if(_q==='0') localStorage.removeItem('carnet-role');
   HELPER = localStorage.getItem('carnet-role')==='helper';
 }catch(e){}
@@ -1742,9 +1752,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.11.1";
+const APP_RELEASE="1.11.2";
 const APP_DATE="2026-12-14";
-const APP_VERSION="202612140654";
+const APP_VERSION="202612141009";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
