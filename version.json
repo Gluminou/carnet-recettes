@@ -1,8 +1,8 @@
 {
-  "v": "202612141009",
-  "version": "1.11.2",
+  "v": "202612141018",
+  "version": "1.12.0",
   "date": "2026-12-14",
   "notes": [
-    "Le mode courses reprend la liste partagée à zéro"
+    "Une recherche, des listes triées, et Instructions"
   ]
 }
