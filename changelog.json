@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.10.1",
+    "date": "2026-12-14",
+    "notes": [
+      "Les cases de la liste de courses suivent l'ingrédient"
+    ]
+  },
+  {
     "version": "1.10.0",
     "date": "2026-12-12",
     "notes": [

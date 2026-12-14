@@ -1513,7 +1513,7 @@ function renderCourses(){
   L.forEach(function(sec){
     h+='<div class="sec"><div class="sec-h"><span class="sec-t">'+sec.label+'</span><span class="sec-n" data-c="'+sec.cat+'"></span></div>';
     sec.rows.forEach(function(r,i){
-      var k=key('shop',sec.cat,i);
+      var k='ck-shop-'+r.canon.replace(/\s+/g,'_');
       h+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+sec.cat+'">'+CHECK+
          '<div class="item-body"><div class="item-n">'+r.name+'</div>'+
          (r.zh && LANG!=='zh'?'<div class="zh">'+r.zh+'</div>':'')+
@@ -1708,9 +1708,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.10.0";
-const APP_DATE="2026-12-12";
-const APP_VERSION="202612121233";
+const APP_RELEASE="1.10.1";
+const APP_DATE="2026-12-14";
+const APP_VERSION="202612140554";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
