@@ -1,8 +1,8 @@
 {
-  "v": "202612140554",
-  "version": "1.10.1",
+  "v": "202612140649",
+  "version": "1.11.0",
   "date": "2026-12-14",
   "notes": [
-    "Les cases de la liste de courses suivent l'ingrédient"
+    "Un mode courses pour l'aide ménagère"
   ]
 }

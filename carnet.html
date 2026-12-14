@@ -201,7 +201,7 @@ var UI={
  fr:{brand:"Carnet de cuisine",count:"recettes",tabs:["Ingrédients","Préparation"],
      serves:"3 pers.",prep:"Prep",cook:"Cuisson",method:"Préparation",steps:"étapes",
      resetC:"Tout décocher",resetS:"Décocher toutes les étapes",
-     dishPh:"Photos du plat",pick:"Choisir une recette",lang:"Langue",
+     dishPh:"Photos du plat",hmode:"Liste de courses",pick:"Choisir une recette",lang:"Langue",
      servesL:"Pour combien",scaleW:"Quantités recalculées. Les temps, la poêle et la cocotte, eux, ne suivent pas : prévoyez plus grand ou deux fournées.",
      tabC:"Courses",add:"Tout ajouter aux courses",added:"Tout retirer des courses",
      cartL:"Ajouter aux courses",rmL:"Retirer de la liste",
@@ -212,7 +212,7 @@ var UI={
  en:{brand:"Recipe book",count:"recipes",tabs:["Ingredients","Method"],
      serves:"serves 3",prep:"Prep",cook:"Cook",method:"Method",steps:"steps",
      resetC:"Clear all",resetS:"Clear all steps",
-     dishPh:"Photos of the dish",pick:"Choose a recipe",lang:"Language",
+     dishPh:"Photos of the dish",hmode:"Shopping list",pick:"Choose a recipe",lang:"Language",
      servesL:"How many",scaleW:"Quantities rescaled. Times, pans and pots do not follow: use something bigger, or cook in two batches.",
      tabC:"Shopping",add:"Add everything to the list",added:"Remove everything from the list",
      cartL:"Add to shopping list",rmL:"Remove from the list",
@@ -223,7 +223,7 @@ var UI={
  zh:{brand:"菜谱本",count:"道菜",tabs:["食材","做法"],
      serves:"3人份",prep:"准备",cook:"烹饪",method:"做法",steps:"步骤",
      resetC:"全部取消",resetS:"取消所有步骤",
-     dishPh:"菜品图片",pick:"选择菜谱",lang:"语言",
+     dishPh:"菜品图片",hmode:"购物清单",pick:"选择菜谱",lang:"语言",
      servesL:"做几人份",scaleW:"分量已重新计算。时间、锅具不会跟着变：请换大一点的锅，或者分两锅做。",
      tabC:"购物",add:"全部加入购物清单",added:"全部移出购物清单",
      cartL:"加入购物清单",rmL:"从清单移除",
@@ -1154,9 +1154,22 @@ function qtyMerge(sum){
   return sum;
 }
 
+/* Mode courses : l'appareil peut cocher ce qui est acheté, rien d'autre.
+   « ?helper=1 » l'allume pour de bon sur cet appareil, « ?helper=0 » l'éteint.
+   La clé carnet-role n'est pas dans APP_SYNC : elle ne quitte pas l'appareil. */
+var HELPER=false;
+try{
+  var _q=new URL(location.href).searchParams.get('helper');
+  if(_q==='1') localStorage.setItem('carnet-role','helper');
+  else if(_q==='0') localStorage.removeItem('carnet-role');
+  HELPER = localStorage.getItem('carnet-role')==='helper';
+}catch(e){}
 var LANG='fr';
 var LANGS=['fr','en','zh'];
-try{var _l=localStorage.getItem('carnet-lang'); if(LANGS.indexOf(_l)>=0) LANG=_l;}catch(e){}
+/* En mode courses la langue reste sur l'appareil : sinon elle change aussi
+   celle de la personne qui tient la liste. */
+var LKEY = HELPER ? 'carnet-lang-dev' : 'carnet-lang';
+try{var _l=localStorage.getItem(LKEY); if(LANGS.indexOf(_l)>=0) LANG=_l;}catch(e){}
 var R,ORDER,U;
 function applyLang(){
   U = UI[LANG];
@@ -1183,7 +1196,8 @@ function render(id){
     sv+='<option value="'+v+'"'+(v===_n?' selected':'')+'>'+yieldLabel(id,v)+'</option>';
   });
   var m='<span class="pill">'+r.c+'</span>'+
-        '<span class="pill sv"><select id="serves" aria-label="'+U.servesL+'">'+sv+'</select></span>'+
+        (HELPER?'<span class="pill">'+yieldLabel(id,servesOf(id))+'</span>'
+               :'<span class="pill sv"><select id="serves" aria-label="'+U.servesL+'">'+sv+'</select></span>')+
         '<span class="pill">'+U.prep+' '+r.prep+'</span><span class="pill">'+U.cook+' '+r.cook+'</span>';
   if(r.cjk) m+='<span class="pill cjk">'+r.cjk+'</span>';
   var _rf=R_FR[id]||r, _q=_rf.cjk ? (LANG==='zh' ? r.n : _rf.cjk) : _rf.n;
@@ -1202,7 +1216,7 @@ function render(id){
            (o.t?'<div class="tip">'+o.t+'</div>':'')+
            '</div><span class="qty">'+qtyShown(id,gi,ii)+'</span>'+
            lookBtn(ingQuery(id,gi,ii,it[0]))+
-           (sh?'<button class="cart'+(inBasket(id,gi,ii)?' on':'')+'" data-b="'+gi+'|'+ii+'" title="'+U.cartL+'" aria-label="'+U.cartL+'">'+CART+'</button>':'')+
+           (sh&&!HELPER?'<button class="cart'+(inBasket(id,gi,ii)?' on':'')+'" data-b="'+gi+'|'+ii+'" title="'+U.cartL+'" aria-label="'+U.cartL+'">'+CART+'</button>':'')+
            '</div>';
       n++;
     });
@@ -1385,7 +1399,7 @@ function shopKeys(id){
 function syncAdd(){
   var b=document.getElementById('add'), ks=shopKeys(cur);
   var all = ks.length>0 && ks.every(function(k){ return BASKET.indexOf(k)>=0; });
-  b.hidden = ks.length===0;
+  b.hidden = HELPER || ks.length===0;
   b.textContent = all ? U.added : U.add;
   b.classList.toggle('on', all);
 }
@@ -1452,7 +1466,7 @@ function rowQtyHtml(canon, parts){
   return parts.map(function(p){
     if(p.txt != null) return '<span class="qu qp">'+p.txt+'</span>';
     var d=qtySplit({n:p.n, u:p.u}, LANG), a=qtySplit({n:p.auto, u:p.u}, LANG);
-    return '<span class="qp"><span class="qn'+(p.over?' over':'')+'" contenteditable="true" spellcheck="false" '+
+    return '<span class="qp"><span class="qn'+(p.over?' over':'')+'"'+(HELPER?'':' contenteditable="true"')+' spellcheck="false" '+
            'inputmode="decimal" data-c="'+esc(canon)+'" data-u="'+esc(p.u)+'" '+
            'data-f="'+d.f+'" data-auto="'+esc(a.num)+'" title="'+U.qtyT+'">'+d.num+'</span>'+
            (d.unit ? '<span class="qu"> '+d.unit+'</span>' : '')+'</span>';
@@ -1506,7 +1520,7 @@ function renderCourses(){
   var h='<div class="bask">';
   basketRecipes().forEach(function(r){
     h+='<span class="chip">'+r.n+'<span class="cnt">'+r.c+'</span>'+
-       '<button data-rm="'+r.id+'" aria-label="x">\u00d7</button></span>';
+       (HELPER?'':'<button data-rm="'+r.id+'" aria-label="x">\u00d7</button>')+'</span>';
   });
   h+='</div>';
   var L=buildList(), total=0;
@@ -1520,13 +1534,13 @@ function renderCourses(){
          '<div class="srcs">'+r.src.join(', ')+'</div></div>'+
          '<span class="qty">'+rowQtyHtml(r.canon, r.parts)+'</span>'+
          lookBtn(r.name)+
-         '<button class="cart rm" data-rk="'+r.keys.join(';')+'" title="'+U.rmL+'" aria-label="'+U.rmL+'">\u00d7</button></div>';
+         (HELPER?'':'<button class="cart rm" data-rk="'+r.keys.join(';')+'" title="'+U.rmL+'" aria-label="'+U.rmL+'">\u00d7</button>')+'</div>';
       total++;
     });
     h+='</div>';
   });
   h+='<div class="acts"><button class="reset" id="c-copy">'+U.copy+'</button>'+
-     '<button class="reset" id="c-clear">'+U.clear+'</button></div>';
+     (HELPER?'':'<button class="reset" id="c-clear">'+U.clear+'</button>')+'</div>';
   el.innerHTML=pin(h);
 
   el.querySelectorAll('[data-rm]').forEach(function(b){
@@ -1575,7 +1589,8 @@ function renderCourses(){
     });
   });
   cCounts();
-  document.getElementById('c-clear').addEventListener('click',function(){
+  var _cc=document.getElementById('c-clear');
+  if(_cc) _cc.addEventListener('click',function(){
     BASKET=[]; saveBasket(); renderCourses(); syncCarts();
   });
   document.getElementById('c-copy').addEventListener('click',function(){
@@ -1639,7 +1654,7 @@ function boot(keep){
   document.getElementById('pick').value=start;
   render(start);
   document.getElementById('u-brand').textContent =
-    U.brand+' · '+Object.keys(R).length+' '+U.count;
+    HELPER ? U.brand+' · '+U.hmode : U.brand+' · '+Object.keys(R).length+' '+U.count;
   /* Une recette disparue du carnet ne doit pas laisser de lignes fantômes. */
   BASKET=BASKET.filter(function(k){ return !!R[k.split('|')[0]]; });
   syncAdd();
@@ -1672,7 +1687,7 @@ document.getElementById('lang').addEventListener('click',function(e){
   var tab = document.getElementById('prep').hidden ? 'ing' : 'prep';
   var keep = document.getElementById('pick').value;
   LANG = b.dataset.l;
-  try{localStorage.setItem('carnet-lang',LANG);}catch(e){}
+  try{localStorage.setItem(LKEY,LANG);}catch(e){}
   bootLang(keep);
   showTab(tab);
 });
@@ -1695,7 +1710,7 @@ window.addEventListener('storage',function(e){
   }
   if(k==='carnet-qty') QTY_OVER=readQty();
   if(k==='carnet-serves') SERVES=readServes();
-  if(k==='carnet-lang'){ var l=localStorage.getItem('carnet-lang'); if(LANGS.indexOf(l)>=0) LANG=l; }
+  if(k==='carnet-lang'){ if(HELPER) return; var l=localStorage.getItem('carnet-lang'); if(LANGS.indexOf(l)>=0) LANG=l; }
   clearTimeout(_syncRedraw);
   _syncRedraw=setTimeout(function(){
     var tab = !document.getElementById('courses').hidden ? 'courses' : document.getElementById('prep').hidden ? 'ing' : 'prep';
@@ -1708,9 +1723,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.10.1";
+const APP_RELEASE="1.11.0";
 const APP_DATE="2026-12-14";
-const APP_VERSION="202612140554";
+const APP_VERSION="202612140649";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
