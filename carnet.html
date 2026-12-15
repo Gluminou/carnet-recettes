@@ -60,6 +60,7 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .mise.on .dot{background:var(--accent);border-color:var(--accent)}
 .mise.on .mise-t{color:var(--ink-3);text-decoration:line-through}
 .mise-t{font-size:14.5px;line-height:1.5}
+.qr{display:inline-block;margin:0 2px;padding:1px 6px;border-radius:3px;background:var(--surface-2);color:var(--ink-2);font-family:var(--font-mono);font-size:11px;white-space:nowrap}
 .mise-t .when{display:inline-block;margin-left:6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:3px;vertical-align:2px}
 .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .pill{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--surface-2);color:var(--ink-2);padding:4px 9px;border-radius:3px}
@@ -1288,7 +1289,7 @@ function render(id){
     mise='<div class="sec"><div class="sec-h"><span class="sec-t">'+U.mise+'</span><span class="sec-n">'+r.pr.length+' '+U.miseN+'</span></div>';
     r.pr.forEach(function(t,i){
       var parts=t.split('|'), k=key(id,'m',i);
-      mise+='<div class="mise'+(get(k)?' on':'')+'" data-k="'+k+'"><span class="dot"></span><div class="mise-t">'+parts[0]+
+      mise+='<div class="mise'+(get(k)?' on':'')+'" data-k="'+k+'"><span class="dot"></span><div class="mise-t">'+withQty(id,parts[0])+
             (parts[1]?'<span class="when">'+parts[1]+'</span>':'')+'</div></div>';
     });
     mise+='</div><button class="reset" id="r-m">'+U.resetC+'</button>';
@@ -1299,7 +1300,7 @@ function render(id){
   var prep='<div class="sec"><div class="sec-h"><span class="sec-t">'+U.method+'</span><span class="sec-n">'+r.s.length+' '+U.steps+'</span></div>';
   r.s.forEach(function(t,i){
     var parts=t.split('|'), k=key(id,'s',i);
-    prep+='<div class="step'+(get(k)?' on':'')+'" data-k="'+k+'"><span class="num">'+(i+1)+'</span><div class="step-t">'+parts[0]+
+    prep+='<div class="step'+(get(k)?' on':'')+'" data-k="'+k+'"><span class="num">'+(i+1)+'</span><div class="step-t">'+withQty(id,parts[0])+
           (parts[1]?'<span class="flag">'+parts[1]+'</span>':'')+'</div></div>';
   });
   prep+='</div>';
@@ -1368,6 +1369,73 @@ function toTop(){
   try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
 }
 
+
+/* ---- Rappel des quantités ----
+   Les quantités ne sont pas écrites dans le texte des étapes : elles sont
+   posées à la lecture, à partir de la ligne d'ingrédient correspondante.
+   C'est la seule façon qu'elles suivent le nombre de personnes choisi.
+   Une mention déjà chiffrée dans la phrase, « 1 cuillère à café de sauce
+   soja claire », n'est pas annotée : ce serait rappeler le total à côté
+   d'une fraction de ce total. */
+function normKeep(t){
+  var out='', i, c;
+  for(i=0;i<t.length;i++){
+    c=t[i].toLowerCase();
+    try{ c=c.normalize('NFD')[0]; }catch(e){}
+    out+=c;
+  }
+  return out;
+}
+function qtyMarks(id){
+  var r=R[id], out=[];
+  r.g.forEach(function(grp,gi){
+    grp[1].forEach(function(it,ii){
+      var lab=String(it[0]||''); if(!lab) return;
+      var keys=[lab];
+      var cut=lab.split(/,| en | à | sur | avec |切|，/)[0].trim();
+      if(cut.length>=3 && cut!==lab) keys.push(cut);
+      keys.forEach(function(k){
+        var n=normKeep(k);
+        /* trop court pour être sûr : « sel » dans « sel fin », 葱 dans 韭葱 */
+        if(/[\u3400-\u9fff]/.test(k) ? k.length<2 : k.length<4) return;
+        out.push({k:n, n:k.length, gi:gi, ii:ii});
+      });
+    });
+  });
+  /* un même mot pour deux lignes d'ingrédients, « farine » de la béchamel et
+     « farine » de la panure : on ne devine pas, on n'annote pas */
+  var seen={};
+  out.forEach(function(m){ (seen[m.k]=seen[m.k]||{})[m.gi+'|'+m.ii]=1; });
+  out=out.filter(function(m){ return Object.keys(seen[m.k]).length===1; });
+  out.sort(function(a,b){ return b.n-a.n; });
+  return out;
+}
+function withQty(id, txt){
+  var marks=qtyMarks(id), low=normKeep(txt), used={}, hits=[];
+  marks.forEach(function(m){
+    if(used[m.gi+'|'+m.ii]) return;
+    var from=0, at;
+    while((at=low.indexOf(m.k, from))>=0){
+      from=at+m.k.length;
+      var over=hits.some(function(h){ return at<h.end && from>h.at; });
+      if(over) continue;
+      /* chiffre déjà présent dans la même proposition : on n'annote pas */
+      var clause=txt.slice(0,at).split(/[.,;:•]|、|，|。| et | puis | and | then |和|再/).pop();
+      if(/[0-9½¼¾⅓⅔]/.test(clause)) continue;
+      hits.push({at:at, end:from, gi:m.gi, ii:m.ii});
+      used[m.gi+'|'+m.ii]=1;
+      break;
+    }
+  });
+  if(!hits.length) return txt;
+  hits.sort(function(a,b){ return b.at-a.at; });
+  hits.forEach(function(h){
+    var q=qtyShown(id,h.gi,h.ii);
+    if(!q || q==='—') return;
+    txt = txt.slice(0,h.end)+'<span class="qr">'+q+'</span>'+txt.slice(h.end);
+  });
+  return txt;
+}
 
 /* ---- Panier du jour ---- */
 /* Le panier retient des ingrédients, pas des recettes : une entrée vaut
@@ -1872,9 +1940,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.14.0";
+const APP_RELEASE="1.15.0";
 const APP_DATE="2026-12-15";
-const APP_VERSION="202612151026";
+const APP_VERSION="202612151120";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
