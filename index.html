@@ -169,7 +169,7 @@ a.look:hover,a.look:focus-visible{color:var(--accent);border-color:var(--accent)
 
 <header>
   <div class="wrap head-in">
-    <div class="top"><div class="brand" id="u-brand"></div><div class="lang" id="lang" role="group"><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="zh">ZH</button></div></div>
+    <div class="top"><div class="brand" id="u-brand"></div><div class="lang" id="lang" role="group"><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button><button type="button" data-l="zh">ZH</button><button type="button" data-l="tl">TL</button></div></div>
     <div class="sbox"><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" id="qx" aria-label="x" hidden>×</button></div>
     <div class="qres" id="qres" hidden></div>
     <select id="pick" aria-label="Choisir une recette"></select>
@@ -219,6 +219,7 @@ var CONTENT=null; try{CONTENT=JSON.parse(localStorage.getItem('carnet-content'))
 var R_FR=CONTENT&&CONTENT.R||{}, ORDER_FR=CONTENT&&CONTENT.ORDER||[];
 var R_EN=CONTENT&&CONTENT.R_EN||{}, ORDER_EN=CONTENT&&CONTENT.ORDER_EN||[];
 var R_ZH=CONTENT&&CONTENT.R_ZH||{}, ORDER_ZH=CONTENT&&CONTENT.ORDER_ZH||[];
+var R_TL=CONTENT&&CONTENT.R_TL||{}, ORDER_TL=CONTENT&&CONTENT.ORDER_TL||[];
 
 var cur=null;
 
@@ -283,7 +284,18 @@ var UI={
      qtyT:"点击修改数量，清空则恢复自动合计。",
      listTitle:"购物清单",copy:"复制清单",copied:"已复制",
      clear:"清空",manual:"浏览器拒绝复制，请手动选择下面的文本。",
-     emptyC:"清单是空的。打开一道菜谱，点击所需食材右侧的购物车图标。可以从多道菜谱中挑选。"}
+     emptyC:"清单是空的。打开一道菜谱，点击所需食材右侧的购物车图标。可以从多道菜谱中挑选。"},
+ tl:{brand:"Aklat ng mga recipe",count:"recipe",tabs:["Sangkap","Paghahanda","Paraan"],
+     serves:"para sa 3",prep:"Handa",cook:"Luto",method:"Paraan",steps:"hakbang",mise:"Bago magsimula",miseN:"ihahanda",
+     resetC:"Alisin lahat ng tsek",resetS:"Alisin ang tsek sa lahat ng hakbang",
+     dishPh:"Mga larawan ng putahe",hmode:"Listahan ng pamimili",searchPh:"Maghanap ng recipe o sangkap",noRes:"Walang nakita",inIng:"sa mga sangkap",pick:"Pumili ng recipe",lang:"Wika",
+     servesL:"Para sa ilang tao",scaleW:"Binago ang dami. Hindi nagbabago ang oras at ang laki ng kawali : gumamit ng mas malaki, o hatiin sa dalawang luto.",
+     tabC:"Pamimili",add:"Idagdag lahat sa listahan",added:"Alisin lahat sa listahan",
+     cartL:"Idagdag sa listahan",rmL:"Alisin sa listahan",
+     qtyT:"Pindutin ang numero para baguhin. Burahin para bumalik sa awtomatikong kabuuan.",
+     listTitle:"Listahan ng pamimili",copy:"Kopyahin ang listahan",copied:"Nakopya",
+     clear:"Linisin",manual:"Hindi pumayag ang browser na kopyahin. Piliin ang teksto sa ibaba nang mano-mano.",
+     emptyC:"Walang laman ang listahan. Magbukas ng recipe at pindutin ang kariton sa tabi ng sangkap. Pwedeng pagsama-samahin ang ilang recipe."}
 };
 
 /* Table de courses : chaque nom d'ingrédient tel qu'il apparaît dans les
@@ -294,11 +306,11 @@ var SHOP_SKIP = ["Eau","Eau bouillante","Eau chaude","Eau froide","Eau glacée",
   "Les os des 3 cuisses, concassés","Riz, pâtes ou pommes vapeur"];
 
 var SHOP_CAT = {
-  vp:["Viandes et poissons","Meat and fish","肉类和海鲜"],
-  lg:["Légumes et fruits","Fruit and vegetables","蔬菜水果"],
-  cr:["Crémerie et œufs","Dairy and eggs","乳制品和蛋"],
-  ep:["Épicerie sèche","Dry goods","干货"],
-  sc:["Sauces et condiments","Sauces and condiments","酱料调味"]
+  vp:["Viandes et poissons","Meat and fish","肉类和海鲜","Karne at isda"],
+  lg:["Légumes et fruits","Fruit and vegetables","蔬菜水果","Gulay at prutas"],
+  cr:["Crémerie et œufs","Dairy and eggs","乳制品和蛋","Gatas at itlog"],
+  ep:["Épicerie sèche","Dry goods","干货","Tuyong pagkain"],
+  sc:["Sauces et condiments","Sauces and condiments","酱料调味","Sarsa at pampalasa"]
 };
 
 /* nom canonique -> [anglais, rayon] */
@@ -530,6 +542,225 @@ var SHOP_CANON = {
    Traditionnel, et les mots du marché de Hong Kong quand ils s'écartent
    du mandarin standard : 薯仔 et non 土豆, 紹菜 et non 大白菜, 麻油 et
    non 香油. Le pinyin reste le mandarin, comme partout dans le carnet. */
+var SHOP_TL = {
+  "Basilic frais":"Sariwang balanoy",
+  "Travers de porc":"Tadyang ng baboy",
+  "Morue salée":"Inasnang bakalaw",
+  "Chapelure":"Breadcrumbs",
+  "Filet de saumon sans peau":"Salmon fillet na walang balat",
+  "Piques en bambou":"Barbecue stick na kawayan",
+  "Miso blanc":"Puting miso",
+  "Saké de cuisine":"Sake na panluto",
+  "Aneth frais":"Sariwang dill",
+  "Courgette":"Zucchini",
+  "Épaule d'agneau désossée":"Paypay ng tupa, walang buto",
+  "Navets":"Singkamas na turnip",
+  "Haricots verts":"Baguio beans",
+  "Petits pois":"Green peas",
+  "Pancetta":"Pancetta",
+  "Noix de muscade":"Nutmeg",
+  "Feuilles de lasagne sèches":"Tuyong lasagna sheets",
+  "Poulet entier":"Buong manok",
+  "Romarin frais":"Sariwang rosemary",
+  "Bavette ou hampe":"Flank o skirt steak",
+  "Filet de bœuf":"Beef fillet",
+  "Poitrine de bœuf":"Punta y pecho",
+  "Paleron ou macreuse":"Kalitiran ng baka",
+  "Bœuf haché":"Giniling na baka",
+  "Os de bœuf":"Buto ng baka",
+  "Parures de bœuf":"Mga pira-pirasong baka",
+  "Cuisse de poulet désossée":"Hita ng manok na walang buto",
+  "Hauts de cuisse de poulet avec os":"Hita ng manok na may buto",
+  "Blancs de poulet":"Dibdib ng manok",
+  "Échine de porc":"Kasim ng baboy",
+  "Filet mignon ou échine de porc":"Lomo o kasim ng baboy",
+  "Porc en lanières":"Hiniwang baboy",
+  "Porc haché":"Giniling na baboy",
+  "Porc haché mi-gras":"Giniling na baboy, may taba",
+  "Poitrine de porc fraîche":"Sariwang liempo",
+  "Poitrine fumée":"Tinapang liempo",
+  "Jambon blanc":"Hamon",
+  "Crevettes entières avec tête":"Buong hipon na may ulo",
+  "Filets de panga":"Cream dory fillet",
+  "Ail":"Bawang",
+  "Tête d'ail":"Buong ulo ng bawang",
+  "Blanc de poireau":"Puti ng leeks",
+  "Poireau":"Leeks",
+  "Ciboule":"Sibuyas na mura",
+  "Tiges d'ail ou ciboule":"Dahon ng bawang o sibuyas na mura",
+  "Ciboulette":"Chives",
+  "Carottes":"Karot",
+  "Céleri branche":"Kintsay",
+  "Champignons de Paris":"Button mushroom",
+  "Shiitake frais":"Sariwang shiitake",
+  "Châtaignes d'eau":"Apulid",
+  "Chou chinois":"Petsay Baguio",
+  "Chou de Taiwan":"Repolyo",
+  "Chou-fleur":"Cauliflower",
+  "Choy sum ou bok choy":"Choy sum o pechay",
+  "Bok choy":"Pechay",
+  "Pak choi":"Pechay",
+  "Kale":"Kale",
+  "Citrons":"Lemon",
+  "Oranges":"Dalandan",
+  "Fenouil":"Fennel",
+  "Gingembre":"Luya",
+  "Persil plat":"Perehil",
+  "Coriandre fraîche":"Wansoy",
+  "Thym frais":"Sariwang thyme",
+  "Piments frais":"Sariwang sili",
+  "Poivrons":"Bell pepper",
+  "Pommes de terre à chair ferme":"Patatas na matigas",
+  "Pommes de terre grenaille":"Maliliit na patatas",
+  "Pommes de terre":"Patatas",
+  "Salade verte":"Lettuce",
+  "Beurre":"Mantikilya",
+  "Crème liquide":"Cream",
+  "Lait":"Gatas",
+  "Œufs":"Itlog",
+  "Parmesan ou gruyère râpé":"Kinudkod na parmesan o gruyère",
+  "Gruyère ou comté en tranches":"Hiniwang gruyère o comté",
+  "Tofu ferme":"Matigas na tokwa",
+  "Tofu tendre ou soyeux":"Malambot na tokwa",
+  "Riz jasmin":"Jasmine rice",
+  "Ananas":"Pinya",
+  "Nouilles jaunes fraîches":"Sariwang dilaw na noodles",
+  "Nouilles jaunes épaisses":"Makapal na dilaw na noodles",
+  "Poudre de poisson séché":"Pulbos ng tuyong isda",
+  "Lard de dos de porc":"Taba ng baboy sa likod",
+  "Sambal belacan":"Sambal belacan",
+  "Concombre":"Pipino",
+  "Pousses de soja":"Toge",
+  "Graines de sésame grillées":"Inihaw na linga",
+  "Riz japonais":"Japanese rice",
+  "Mentsuyu":"Mentsuyu",
+  "Mirin":"Mirin",
+  "Nori en lanières":"Hiniwang nori",
+  "Ketchup":"Ketchup",
+  "Tranches d'aubépine séchées":"Tuyong hawthorn",
+  "Nouilles de blé fraîches":"Sariwang miki",
+  "Panko":"Panko",
+  "Farine":"Harina",
+  "Farine à pain":"Bread flour",
+  "Maïzena":"Cornstarch",
+  "Levure boulangère sèche":"Dry yeast",
+  "Sucre":"Asukal",
+  "Cassonade":"Brown sugar",
+  "Sucre glace":"Powdered sugar",
+  "Sucre candi":"Rock sugar",
+  "Chocolat noir":"Dark chocolate",
+  "Cacahuètes grillées non salées":"Inihaw na mani, walang asin",
+  "Champignons noirs séchés":"Tuyong tainga ng daga",
+  "Shiitake séchés":"Tuyong shiitake",
+  "Pousses de bambou":"Labong",
+  "Ya cai":"Ya cai",
+  "Douchi":"Tausi",
+  "Ailerons de poulet":"Pakpak ng manok",
+  "Char siu":"Char siu",
+  "Crevettes décortiquées":"Hipon na walang balat",
+  "Dos de cabillaud":"Cod fillet",
+  "Faux-filet":"Sirloin",
+  "Jambon cru":"Hamon na hilaw",
+  "Saucisse de Toulouse":"Toulouse sausage",
+  "Radis blanc":"Labanos",
+  "Patate douce":"Kamote",
+  "Ciboulette jaune":"Dilaw na kutsay",
+  "Basilic thaï":"Thai basil",
+  "Citrons verts":"Calamansi o dayap",
+  "Crème épaisse":"Malapot na cream",
+  "Mozzarella en bloc":"Mozzarella na bloke",
+  "Curry en poudre":"Curry powder",
+  "Curcuma":"Luyang dilaw",
+  "Cardamome noire":"Itim na cardamom",
+  "Clous de girofle":"Clavo de comer",
+  "Graines de coriandre":"Buto ng wansoy",
+  "Graines de fenouil":"Buto ng fennel",
+  "Piment d'Espelette":"Piment d'Espelette",
+  "Riz long grain":"Long grain rice",
+  "Vermicelles de riz":"Bihon",
+  "Nouilles de riz plates":"Flat rice noodles",
+  "Sauce de poisson":"Patis",
+  "Sauce de soja sucrée":"Matamis na sweet bean sauce",
+  "Tofu fermenté rouge":"Pulang fermented tofu",
+  "Câpres":"Capers",
+  "Saucisses fumées":"Tinapang sausage",
+  "Sucre roux":"Brown sugar",
+  "Gousse de vanille":"Vanilla pod",
+  "Amandes effilées":"Hiniwang almonds",
+  "Rhum ambré":"Amber rum",
+  "Glace à la vanille":"Vanilla ice cream",
+  "Hauts de cuisse de poulet désossés":"Hita ng manok, walang buto",
+  "Rumsteck":"Rump steak",
+  "Lardons fumés":"Tinapang bacon na hiwa",
+  "Bouquet garni":"Bouquet garni",
+  "Muscade":"Nutmeg",
+  "Jaunes d'œuf":"Pula ng itlog",
+  "Chapelure japonaise":"Panko",
+  "Sauce Worcestershire":"Worcestershire sauce",
+  "Gingembre rouge mariné":"Pulang atsarang luya",
+  "Aonori":"Aonori",
+  "Magrets de canard":"Dibdib ng pato",
+  "Graisse de canard":"Taba ng pato",
+  "Maigre entier":"Buong yellow croaker",
+  "Dos de merlu":"Hake fillet",
+  "Noix de cajou non salées":"Kasoy na walang asin",
+  "Lait de coco":"Gata",
+  "Pâte de curry rouge thaïe":"Thai red curry paste",
+  "Harissa":"Harissa",
+  "Cumin en poudre":"Cumin powder",
+  "Coriandre en poudre":"Pulbos na wansoy",
+  "Sucre de palme":"Palm sugar",
+  "Légumes marinés chinois":"Intsik na atsarang gulay",
+  "Nouilles aux œufs fraîches":"Sariwang egg noodles",
+  "Yaourt grec":"Greek yogurt",
+  "Pain de campagne":"Tinapay",
+  "Vinaigre de vin blanc":"White wine vinegar",
+  "Comté râpé":"Kinudkod na comté",
+  "Filet de porc":"Lomo ng baboy",
+  "Tomates fraîches":"Kamatis",
+  "Tomates concassées":"Tinadtad na kamatis sa lata",
+  "Concentré de tomate":"Tomato paste",
+  "Bouillon":"Sabaw",
+  "Miel":"Pulot",
+  "Anis étoilé":"Star anise",
+  "Casse":"Cassia bark",
+  "Laurier":"Dahon ng laurel",
+  "Cannelle moulue":"Cinnamon powder",
+  "Cinq-épices":"Five-spice",
+  "Paprika doux":"Matamis na paprika",
+  "Piment de Cayenne":"Cayenne pepper",
+  "Poivre du Sichuan":"Sichuan pepper",
+  "Poivre blanc":"Puting paminta",
+  "Poivre noir":"Itim na paminta",
+  "Piments rouges séchés":"Tuyong pulang sili",
+  "Estragon séché":"Tuyong tarragon",
+  "Extrait de vanille":"Vanilla extract",
+  "Bicarbonate de soude":"Baking soda",
+  "Sel":"Asin",
+  "Fleur de sel":"Flaky salt",
+  "Sauce soja claire":"Light soy sauce",
+  "Sauce soja épaisse":"Dark soy sauce",
+  "Sauce d'huître":"Oyster sauce",
+  "Sauce hoisin":"Hoisin sauce",
+  "Doubanjiang de Pixian":"Doubanjiang",
+  "Pâte de sésame chinoise":"Chinese sesame paste",
+  "Huile pimentée":"Chili oil",
+  "Piments marinés":"Atsarang sili",
+  "Vinaigre de Chinkiang":"Chinkiang vinegar",
+  "Vinaigre de cidre":"Apple cider vinegar",
+  "Vinaigre de riz blanc":"Puting suka ng bigas",
+  "Vinaigre de riz ou mirin":"Suka ng bigas o mirin",
+  "Moutarde de Dijon":"Dijon mustard",
+  "Shaoxing":"Shaoxing wine",
+  "Vin blanc sec":"Tuyong puting alak",
+  "Vin rouge sec":"Tuyong pulang alak",
+  "Cognac ou brandy":"Cognac o brandy",
+  "Huile neutre":"Mantika",
+  "Huile d'olive":"Olive oil",
+  "Huile de sésame":"Sesame oil",
+  "Huile de tournesol":"Sunflower oil",
+};
+
 var SHOP_ZH = {
   "Basilic frais": ["羅勒","luólè","罗勒"],
   "Travers de porc": ["一字排","yī zì pái","肋排段"],
@@ -1059,15 +1290,15 @@ function qtyParse(s){
 }
 
 var QTY_NAMES = {
-  cas:["c. à s.","tbsp","汤匙"], cac:["c. à c.","tsp","茶匙"],
-  gousse:[["gousse","gousses"],["clove","cloves"],"瓣"],
-  tige:[["tige","tiges"],["stalk","stalks"],"根"],
-  tranche:[["tranche","tranches"],["slice","slices"],"片"],
-  branche:[["branche","branches"],["sprig","sprigs"],"枝"],
-  feuille:[["feuille","feuilles"],["leaf","leaves"],"片"],
-  botte:[["botte","bottes"],["bunch","bunches"],"把"],
-  bouteille:[["bouteille","bouteilles"],["bottle","bottles"],"瓶"],
-  cm:["cm","cm","厘米"], bulbe:[["bulbe","bulbes"],["bulb","bulbs"],"头"]
+  cas:["c. à s.","tbsp","汤匙","kutsara"], cac:["c. à c.","tsp","茶匙","kutsarita"],
+  gousse:[["gousse","gousses"],["clove","cloves"],"瓣","butil"],
+  tige:[["tige","tiges"],["stalk","stalks"],"根","tangkay"],
+  tranche:[["tranche","tranches"],["slice","slices"],"片","hiwa"],
+  branche:[["branche","branches"],["sprig","sprigs"],"枝","tangkay"],
+  feuille:[["feuille","feuilles"],["leaf","leaves"],"片","dahon"],
+  botte:[["botte","bottes"],["bunch","bunches"],"把","bigkis"],
+  bouteille:[["bouteille","bouteilles"],["bottle","bottles"],"瓶","bote"],
+  cm:["cm","cm","厘米","cm"], bulbe:[["bulbe","bulbes"],["bulb","bulbs"],"头","ulo"]
 };
 
 /* ---------- Nombre de parts ----------------------------------------
@@ -1157,7 +1388,7 @@ function qtySplit(q, lang){
   if(u === "") return {num:qtyNum(n, fr), unit:"", f:1};
   var d = QTY_NAMES[u];
   if(!d) return {num:qtyNum(n, fr), unit:"", f:1};
-  var label = d[lang === "fr" ? 0 : lang === "zh" ? 2 : 1];
+  var label = d[lang === "fr" ? 0 : lang === "zh" ? 2 : lang === "tl" ? 3 : 1];
   return {num:qtyNum(n, fr), unit:(typeof label === "string" ? label : label[n > 1 ? 1 : 0]), f:1};
 }
 
@@ -1228,7 +1459,7 @@ try{
   HELPER = localStorage.getItem('carnet-role')==='helper';
 }catch(e){}
 var LANG='fr';
-var LANGS=['fr','en','zh'];
+var LANGS=['fr','en','zh','tl'];
 /* En mode courses la langue reste sur l'appareil : sinon elle change aussi
    celle de la personne qui tient la liste. */
 var LKEY = HELPER ? 'carnet-lang-dev' : 'carnet-lang';
@@ -1236,8 +1467,8 @@ try{var _l=localStorage.getItem(LKEY); if(LANGS.indexOf(_l)>=0) LANG=_l;}catch(e
 var R,ORDER,U;
 function applyLang(){
   U = UI[LANG];
-  R = LANG==='en' ? R_EN : LANG==='zh' ? R_ZH : R_FR;
-  ORDER = LANG==='en' ? ORDER_EN : LANG==='zh' ? ORDER_ZH : ORDER_FR;
+  R = LANG==='en' ? R_EN : LANG==='zh' ? R_ZH : LANG==='tl' ? R_TL : R_FR;
+  ORDER = LANG==='en' ? ORDER_EN : LANG==='zh' ? ORDER_ZH : LANG==='tl' ? ORDER_TL : ORDER_FR;
   document.documentElement.lang = LANG;
   var lg = document.getElementById('lang');
   lg.setAttribute('aria-label', U.lang);
@@ -1600,11 +1831,12 @@ function buildList(){
       e.txt.forEach(function(t){ parts.push({txt:t}); });
       var z=SHOP_ZH[e.canon]||[];
       var zh=SHOP_ZH[e.canon];
-      return {name: LANG==='en' ? e.en : LANG==='zh' ? ((zh&&zh[2])||e.canon) : e.canon, canon: e.canon, parts: parts,
+      var tl=SHOP_TL[e.canon];
+      return {name: LANG==='en' ? e.en : LANG==='zh' ? ((zh&&zh[2])||e.canon) : LANG==='tl' ? (tl||e.en) : e.canon, canon: e.canon, parts: parts,
               qty: rowQty(parts), src: e.src, keys: e.keys, zh: z[0]||''};
     });
     rows.sort(function(a,b){ return byName(a.name,b.name); });
-    if(rows.length) out.push({cat:c, label:SHOP_CAT[c][LANG==='en'?1:LANG==='zh'?2:0], rows:rows});
+    if(rows.length) out.push({cat:c, label:SHOP_CAT[c][LANG==='en'?1:LANG==='zh'?2:LANG==='tl'?3:0], rows:rows});
   });
   return out;
 }
@@ -1862,7 +2094,7 @@ function norm(t){
   return t;
 }
 function searchHits(q){
-  var n=norm(q), sets=[R_FR,R_EN,R_ZH], out=[];
+  var n=norm(q), sets=[R_FR,R_EN,R_ZH,R_TL], out=[];
   Object.keys(R).forEach(function(id){
     var r=R[id], named=false, hits=[], seen={};
     for(var si=0; si<sets.length && !named; si++){
@@ -1954,9 +2186,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.15.0";
+const APP_RELEASE="1.16.0";
 const APP_DATE="2026-12-15";
-const APP_VERSION="202612151120";
+const APP_VERSION="202612151209";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,

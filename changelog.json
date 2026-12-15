@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.16.0",
+    "date": "2026-12-15",
+    "notes": [
+      "Tagalog : quatrième langue complète, 67 recettes traduites (interface, listes de courses par rayon, recherche)"
+    ]
+  },
+  {
     "version": "1.15.0",
     "date": "2026-12-15",
     "notes": [

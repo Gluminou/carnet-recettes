@@ -17,8 +17,10 @@ if (s.indexOf('var R_FR = {') < 0 || s.indexOf('var R_EN={') < 0) throw new Erro
 // Le chinois est facultatif tant qu'il n'est pas complet : sans bloc R_ZH,
 // le carnet reste bilingue et la bascule ne propose que deux langues.
 const aZH = s.indexOf('var R_ZH={') >= 0;
+const aTL = s.indexOf('var R_TL={') >= 0;
 const d = eval(s + '\n({R: R_FR, ORDER: ORDER_FR, R_EN: R_EN, ORDER_EN: ORDER_EN'
-  + (aZH ? ', R_ZH: R_ZH, ORDER_ZH: ORDER_ZH' : '') + '})');
+  + (aZH ? ', R_ZH: R_ZH, ORDER_ZH: ORDER_ZH' : '')
+  + (aTL ? ', R_TL: R_TL, ORDER_TL: ORDER_TL' : '') + '})');
 
 // --- le menu et les données se répondent, dans les deux langues ---
 function checkMenu(R, ORDER, lang) {
@@ -40,6 +42,21 @@ if (aZH) {
   const zh = checkMenu(d.R_ZH, d.ORDER_ZH, 'ZH');
   if (fr.join() !== zh.join()) throw new Error('ordre des recettes différent entre FR et ZH');
   if (d.ORDER.length !== d.ORDER_ZH.length) throw new Error('nombre de catégories différent entre FR et ZH');
+}
+/* Le tagalog se remplit recette par recette : une fiche encore absente est
+   servie en anglais, et le compte des manquantes est affiché à la
+   fabrication. Les fiches présentes, elles, doivent concorder. */
+let tlManque = [];
+if (aTL) {
+  Object.keys(d.R_TL).forEach(k => {
+    if (!d.R[k]) throw new Error('TL : recette inconnue dans le carnet : ' + k);
+  });
+  tlManque = fr.filter(k => !d.R_TL[k]);
+  tlManque.forEach(k => { d.R_TL[k] = d.R_EN[k]; });
+  d.ORDER_TL = d.ORDER_TL && d.ORDER_TL.length ? d.ORDER_TL : d.ORDER_EN;
+  const tl = checkMenu(d.R_TL, d.ORDER_TL, 'TL');
+  if (fr.join() !== tl.join()) throw new Error('ordre des recettes différent entre FR et TL');
+  if (d.ORDER.length !== d.ORDER_TL.length) throw new Error('nombre de catégories différent entre FR et TL');
 }
 
 // --- chaque fiche a la même ossature des deux côtés ---
@@ -75,6 +92,7 @@ function compare(f, autre, k, lang, hanzi) {
 fr.forEach(k => {
   compare(d.R[k], d.R_EN[k], k, 'EN', true);
   if (aZH) compare(d.R[k], d.R_ZH[k], k, 'ZH', false);
+  if (aTL) compare(d.R[k], d.R_TL[k], k, 'TL', false);
 });
 
 /* Numéro de fabrication.
@@ -86,16 +104,19 @@ fr.forEach(k => {
    refabriquer le fichier et le retrouver identique. */
 const corps = { R: d.R, ORDER: d.ORDER, R_EN: d.R_EN, ORDER_EN: d.ORDER_EN };
 if (aZH) { corps.R_ZH = d.R_ZH; corps.ORDER_ZH = d.ORDER_ZH; }
+if (aTL) { corps.R_TL = d.R_TL; corps.ORDER_TL = d.ORDER_TL; }
 let v = 1;
 try {
   const ancien = JSON.parse(fs.readFileSync(out, 'utf8'));
   const avant = { R: ancien.R, ORDER: ancien.ORDER, R_EN: ancien.R_EN, ORDER_EN: ancien.ORDER_EN };
   if (ancien.R_ZH) { avant.R_ZH = ancien.R_ZH; avant.ORDER_ZH = ancien.ORDER_ZH; }
+  if (ancien.R_TL) { avant.R_TL = ancien.R_TL; avant.ORDER_TL = ancien.ORDER_TL; }
   const memeContenu = JSON.stringify(avant) === JSON.stringify(corps);
   const vAncien = typeof ancien.v === 'number' ? ancien.v : 0;
   v = memeContenu ? (vAncien || 1) : vAncien + 1;
 } catch (e) { /* premier passage */ }
 
 fs.writeFileSync(out, JSON.stringify(Object.assign({ v: v }, corps)));
-console.log(fr.length + ' recettes × ' + (aZH ? 3 : 2) + ' langues écrites dans ' + out + ' (fabrication ' + v + ')');
+console.log(fr.length + ' recettes × ' + (2 + (aZH?1:0) + (aTL?1:0)) + ' langues écrites dans ' + out + ' (fabrication ' + v + ')');
+if (aTL && tlManque.length) console.log('  tagalog : ' + (fr.length - tlManque.length) + '/' + fr.length + ' traduites, les autres servies en anglais');
 d.ORDER.forEach((g, i) => console.log('  ' + g[0] + ' / ' + d.ORDER_EN[i][0] + ' : ' + g[1].length));
