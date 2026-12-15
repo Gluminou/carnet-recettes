@@ -68,6 +68,13 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .qres .qr-i{font-size:12.5px;color:var(--ink-2);margin-top:3px}
 .qres .qr-i b{font-weight:600;color:var(--accent)}
 .qres .qnone{padding:12px;font-size:14px;color:var(--ink-3)}
+.mise{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}
+.mise:last-of-type{border-bottom:0}
+.mise .dot{flex:none;width:17px;height:17px;margin-top:1px;border:1.5px solid var(--line);border-radius:50%}
+.mise.on .dot{background:var(--accent);border-color:var(--accent)}
+.mise.on .mise-t{color:var(--ink-3);text-decoration:line-through}
+.mise-t{font-size:14.5px;line-height:1.5}
+.mise-t .when{display:inline-block;margin-left:6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:3px;vertical-align:2px}
 .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .pill{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--surface-2);color:var(--ink-2);padding:4px 9px;border-radius:3px}
 .pill.sv{padding:0;background:none}
@@ -174,6 +181,7 @@ a.look:hover,a.look:focus-visible{color:var(--accent);border-color:var(--accent)
   <div class="wrap">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-p="ing"></button>
+      <button class="tab" role="tab" aria-selected="false" data-p="mise"></button>
       <button class="tab" role="tab" aria-selected="false" data-p="prep"></button>
       <button class="tab" role="tab" aria-selected="false" data-p="courses"></button>
     </div>
@@ -182,6 +190,7 @@ a.look:hover,a.look:focus-visible{color:var(--accent);border-color:var(--accent)
 
 <main class="wrap">
   <div id="ing"></div>
+  <div id="mise" hidden></div>
   <div id="prep" hidden></div>
   <div id="courses" hidden></div>
 </main>
@@ -241,8 +250,8 @@ function buildSelect(){
 }
 
 var UI={
- fr:{brand:"Carnet de cuisine",count:"recettes",tabs:["Ingrédients","Préparation"],
-     serves:"3 pers.",prep:"Prep",cook:"Cuisson",method:"Préparation",steps:"étapes",
+ fr:{brand:"Carnet de cuisine",count:"recettes",tabs:["Ingrédients","Préparation","Instructions"],
+     serves:"3 pers.",prep:"Prep",cook:"Cuisson",method:"Instructions",steps:"étapes",mise:"Avant de commencer",miseN:"à préparer",
      resetC:"Tout décocher",resetS:"Décocher toutes les étapes",
      dishPh:"Photos du plat",hmode:"Liste de courses",searchPh:"Chercher une recette ou un ingrédient",noRes:"Rien trouvé",inIng:"dans les ingrédients",pick:"Choisir une recette",lang:"Langue",
      servesL:"Pour combien",scaleW:"Quantités recalculées. Les temps, la poêle et la cocotte, eux, ne suivent pas : prévoyez plus grand ou deux fournées.",
@@ -252,8 +261,8 @@ var UI={
      listTitle:"LISTE DE COURSES",copy:"Copier la liste",copied:"Copié",
      clear:"Vider",manual:"Copie refusée par le navigateur. Sélectionnez le texte ci-dessous.",
      emptyC:"Liste vide. Ouvrez une recette et appuyez sur le panier à droite de chaque ingrédient dont vous avez besoin. Vous pouvez piocher dans plusieurs recettes."},
- en:{brand:"Recipe book",count:"recipes",tabs:["Ingredients","Instructions"],
-     serves:"serves 3",prep:"Prep",cook:"Cook",method:"Method",steps:"steps",
+ en:{brand:"Recipe book",count:"recipes",tabs:["Ingredients","Prep","Instructions"],
+     serves:"serves 3",prep:"Prep",cook:"Cook",method:"Instructions",steps:"steps",mise:"Before you start",miseN:"to prepare",
      resetC:"Clear all",resetS:"Clear all steps",
      dishPh:"Photos of the dish",hmode:"Shopping list",searchPh:"Search a recipe or an ingredient",noRes:"Nothing found",inIng:"in the ingredients",pick:"Choose a recipe",lang:"Language",
      servesL:"How many",scaleW:"Quantities rescaled. Times, pans and pots do not follow: use something bigger, or cook in two batches.",
@@ -263,8 +272,8 @@ var UI={
      listTitle:"SHOPPING LIST",copy:"Copy the list",copied:"Copied",
      clear:"Clear",manual:"The browser refused to copy. Select the text below.",
      emptyC:"The list is empty. Open a recipe and tap the cart to the right of each ingredient you need. You can pick from several recipes."},
- zh:{brand:"菜谱本",count:"道菜",tabs:["食材","做法"],
-     serves:"3人份",prep:"准备",cook:"烹饪",method:"做法",steps:"步骤",
+ zh:{brand:"菜谱本",count:"道菜",tabs:["食材","准备","做法"],
+     serves:"3人份",prep:"准备",cook:"烹饪",method:"做法",steps:"步骤",mise:"开火之前",miseN:"项准备",
      resetC:"全部取消",resetS:"取消所有步骤",
      dishPh:"菜品图片",hmode:"购物清单",searchPh:"搜索菜谱或食材",noRes:"没有找到",inIng:"在食材里",pick:"选择菜谱",lang:"语言",
      servesL:"做几人份",scaleW:"分量已重新计算。时间、锅具不会跟着变：请换大一点的锅，或者分两锅做。",
@@ -1232,7 +1241,7 @@ function applyLang(){
   var lg = document.getElementById('lang');
   lg.setAttribute('aria-label', U.lang);
   lg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.l === LANG ? 'true' : 'false'); });
-  document.querySelectorAll('.tab').forEach(function(t,i){ t.textContent = i<2 ? U.tabs[i] : U.tabC; });
+  document.querySelectorAll('.tab').forEach(function(t,i){ t.textContent = i<3 ? U.tabs[i] : U.tabC; });
   document.getElementById('pick').setAttribute('aria-label', U.pick);
   var qi=document.getElementById('q');
   qi.setAttribute('placeholder', U.searchPh); qi.setAttribute('aria-label', U.searchPh);
@@ -1288,6 +1297,19 @@ function render(id){
   ing+='<button class="reset" id="r-i">'+U.resetC+'</button>';
   document.getElementById('ing').innerHTML=pin(ing);
 
+  var mise='';
+  if(r.pr && r.pr.length){
+    mise='<div class="sec"><div class="sec-h"><span class="sec-t">'+U.mise+'</span><span class="sec-n">'+r.pr.length+' '+U.miseN+'</span></div>';
+    r.pr.forEach(function(t,i){
+      var parts=t.split('|'), k=key(id,'m',i);
+      mise+='<div class="mise'+(get(k)?' on':'')+'" data-k="'+k+'"><span class="dot"></span><div class="mise-t">'+parts[0]+
+            (parts[1]?'<span class="when">'+parts[1]+'</span>':'')+'</div></div>';
+    });
+    mise+='</div><button class="reset" id="r-m">'+U.resetC+'</button>';
+  }
+  document.getElementById('mise').innerHTML=pin(mise);
+  document.querySelector('.tab[data-p="mise"]').hidden = !mise;
+
   var prep='<div class="sec"><div class="sec-h"><span class="sec-t">'+U.method+'</span><span class="sec-n">'+r.s.length+' '+U.steps+'</span></div>';
   r.s.forEach(function(t,i){
     var parts=t.split('|'), k=key(id,'s',i);
@@ -1333,10 +1355,14 @@ function wire(){
       syncAdd();
     });
   });
-  document.querySelectorAll('#prep .step').forEach(function(el){
+  document.querySelectorAll('#prep .step, #mise .mise').forEach(function(el){
     el.addEventListener('click',function(){
       el.classList.toggle('on'); set(el.dataset.k, el.classList.contains('on'));
     });
+  });
+  var rm=document.getElementById('r-m');
+  if(rm) rm.addEventListener('click',function(){
+    document.querySelectorAll('#mise .mise').forEach(function(el){el.classList.remove('on');set(el.dataset.k,false);});
   });
   var ri=document.getElementById('r-i');
   if(ri) ri.addEventListener('click',function(){
@@ -1686,7 +1712,9 @@ document.getElementById('add').addEventListener('click',function(){
 });
 
 function showTab(name){
+  if(name==='mise' && document.querySelector('.tab[data-p="mise"]').hidden) name='ing';
   document.getElementById('ing').hidden = (name!=='ing');
+  document.getElementById('mise').hidden = (name!=='mise');
   document.getElementById('prep').hidden = (name!=='prep');
   document.getElementById('courses').hidden = (name!=='courses');
   if(name==='courses') renderCourses();
@@ -1858,9 +1886,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.12.0";
-const APP_DATE="2026-12-14";
-const APP_VERSION="202612141018";
+const APP_RELEASE="1.13.0";
+const APP_DATE="2026-12-15";
+const APP_VERSION="202612151010";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,

@@ -61,6 +61,7 @@ function compare(f, autre, k, lang, hanzi) {
     });
   });
 
+  if (count(f.pr) !== count(autre.pr)) why('nombre de lignes de préparation différent');
   if (count(f.s) !== count(autre.s)) why('nombre d\'étapes différent');
   if (count(f.no) !== count(autre.no)) why('nombre de notes différent');
   if (!!f.p !== !!autre.p) why('la conclusion existe d\'un seul côté');
