@@ -1,8 +1,8 @@
 {
-  "v": "202612151209",
-  "version": "1.16.0",
-  "date": "2026-12-15",
+  "v": "202612190056",
+  "version": "1.16.1",
+  "date": "2026-12-19",
   "notes": [
-    "Tagalog : quatrième langue complète, 67 recettes traduites (interface, listes de courses par rayon, recherche)"
+    "Pied de page plus compact : une seule ligne avec la synchronisation et la version. La roue dentée affiche le reste."
   ]
 }
