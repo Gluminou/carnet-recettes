@@ -1,8 +1,8 @@
 {
-  "v": "202612190557",
-  "version": "1.17.0",
-  "date": "2026-12-19",
+  "v": "202612201540",
+  "version": "1.17.1",
+  "date": "2026-12-20",
   "notes": [
-    "Huit nouvelles recettes : pintade aux choux, confit de canard, tian provençal, curry de poulet au lait de coco, Saint-Jacques au brocoli, calamars sel et poivre, köttbullar et pollo a la brasa"
+    "Pied de page plus compact : la ligne de synchronisation ne garde que le numéro de version, et tient sur une ligne sur téléphone."
   ]
 }
