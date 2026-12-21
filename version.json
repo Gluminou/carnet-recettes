@@ -1,8 +1,8 @@
 {
-  "v": "202612211152",
-  "version": "1.18.0",
+  "v": "202612211300",
+  "version": "1.19.0",
   "date": "2026-12-21",
   "notes": [
-    "Dans l'onglet Courses, les noms de recettes (en haut et sous chaque article) ouvrent la fiche de la recette."
+    "Une fiche ouverte depuis l'onglet Courses affiche un bouton « Retour aux courses », qui ramène à l'endroit de la liste où l'on était."
   ]
 }

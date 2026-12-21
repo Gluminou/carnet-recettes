@@ -101,6 +101,9 @@ button.go:hover{color:var(--accent);text-decoration-color:var(--accent)}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
 main{padding-block:18px 56px}
+.backc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;appearance:none;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:12px 20px;min-height:44px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.backc[hidden]{display:none}
+body.has-back main{padding-bottom:96px}
 .sec{margin-bottom:24px}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .sec-t{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
@@ -185,6 +188,7 @@ a.look:hover,a.look:focus-visible{color:var(--accent);border-color:var(--accent)
   <div id="prep" hidden></div>
   <div id="courses" hidden></div>
 </main>
+<button type="button" class="backc" id="backc" hidden></button>
 
 <script>
 
@@ -247,7 +251,7 @@ var UI={
      resetC:"Tout décocher",resetS:"Décocher toutes les étapes",
      dishPh:"Photos du plat",hmode:"Liste de courses",searchPh:"Chercher une recette ou un ingrédient",noRes:"Rien trouvé",inIng:"dans les ingrédients",pick:"Choisir une recette",lang:"Langue",
      servesL:"Pour combien",scaleW:"Quantités recalculées. Les temps, la poêle et la cocotte, eux, ne suivent pas : prévoyez plus grand ou deux fournées.",
-     tabC:"Courses",add:"Tout ajouter aux courses",added:"Tout retirer des courses",
+     tabC:"Courses",back:"Retour aux courses",add:"Tout ajouter aux courses",added:"Tout retirer des courses",
      cartL:"Ajouter aux courses",rmL:"Retirer de la liste",
      qtyT:"Touchez pour corriger le nombre. Videz-le pour revenir au total calculé.",
      listTitle:"LISTE DE COURSES",copy:"Copier la liste",copied:"Copié",
@@ -258,7 +262,7 @@ var UI={
      resetC:"Clear all",resetS:"Clear all steps",
      dishPh:"Photos of the dish",hmode:"Shopping list",searchPh:"Search a recipe or an ingredient",noRes:"Nothing found",inIng:"in the ingredients",pick:"Choose a recipe",lang:"Language",
      servesL:"How many",scaleW:"Quantities rescaled. Times, pans and pots do not follow: use something bigger, or cook in two batches.",
-     tabC:"Shopping",add:"Add everything to the list",added:"Remove everything from the list",
+     tabC:"Shopping",back:"Back to the shopping list",add:"Add everything to the list",added:"Remove everything from the list",
      cartL:"Add to shopping list",rmL:"Remove from the list",
      qtyT:"Tap to correct the number. Clear it to go back to the calculated total.",
      listTitle:"SHOPPING LIST",copy:"Copy the list",copied:"Copied",
@@ -269,7 +273,7 @@ var UI={
      resetC:"全部取消",resetS:"取消所有步骤",
      dishPh:"菜品图片",hmode:"购物清单",searchPh:"搜索菜谱或食材",noRes:"没有找到",inIng:"在食材里",pick:"选择菜谱",lang:"语言",
      servesL:"做几人份",scaleW:"分量已重新计算。时间、锅具不会跟着变：请换大一点的锅，或者分两锅做。",
-     tabC:"购物",add:"全部加入购物清单",added:"全部移出购物清单",
+     tabC:"购物",back:"返回购物清单",add:"全部加入购物清单",added:"全部移出购物清单",
      cartL:"加入购物清单",rmL:"从清单移除",
      qtyT:"点击修改数量，清空则恢复自动合计。",
      listTitle:"购物清单",copy:"复制清单",copied:"已复制",
@@ -280,7 +284,7 @@ var UI={
      resetC:"Alisin lahat ng tsek",resetS:"Alisin ang tsek sa lahat ng hakbang",
      dishPh:"Mga larawan ng putahe",hmode:"Listahan ng pamimili",searchPh:"Maghanap ng recipe o sangkap",noRes:"Walang nakita",inIng:"sa mga sangkap",pick:"Pumili ng recipe",lang:"Wika",
      servesL:"Para sa ilang tao",scaleW:"Binago ang dami. Hindi nagbabago ang oras at ang laki ng kawali : gumamit ng mas malaki, o hatiin sa dalawang luto.",
-     tabC:"Pamimili",add:"Idagdag lahat sa listahan",added:"Alisin lahat sa listahan",
+     tabC:"Pamimili",back:"Bumalik sa listahan",add:"Idagdag lahat sa listahan",added:"Alisin lahat sa listahan",
      cartL:"Idagdag sa listahan",rmL:"Alisin sa listahan",
      qtyT:"Pindutin ang numero para baguhin. Burahin para bumalik sa awtomatikong kabuuan.",
      listTitle:"Listahan ng pamimili",copy:"Kopyahin ang listahan",copied:"Nakopya",
@@ -1528,6 +1532,7 @@ function applyLang(){
   lg.setAttribute('aria-label', U.lang);
   lg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.l === LANG ? 'true' : 'false'); });
   document.querySelectorAll('.tab').forEach(function(t,i){ t.textContent = i<3 ? U.tabs[i] : U.tabC; });
+  document.getElementById('backc').textContent = '\u2190 '+U.back;
   document.getElementById('pick').setAttribute('aria-label', U.pick);
   var qi=document.getElementById('q');
   qi.setAttribute('placeholder', U.searchPh); qi.setAttribute('aria-label', U.searchPh);
@@ -1544,6 +1549,7 @@ function get(k){try{return localStorage.getItem(k)==='1';}catch(e){return false;
 function set(k,v){try{localStorage.setItem(k,v?'1':'0');}catch(e){}}
 
 function render(id){
+  if(BACK && BACK.id!==id) setBack(null);
   cur=id;
   var r=R[id];
 
@@ -1990,8 +1996,10 @@ function renderCourses(){
     b.addEventListener('click',function(ev){
       ev.stopPropagation();
       var id=b.dataset.go; if(!R[id]) return;
+      var y=(document.scrollingElement||document.documentElement).scrollTop||window.scrollY||0;
       document.getElementById('pick').value=id;
       render(id); showTab('ing');
+      setBack(id, y);
     });
   });
   el.querySelectorAll('[data-rm]').forEach(function(b){
@@ -2074,13 +2082,30 @@ document.getElementById('add').addEventListener('click',function(){
   if(!document.getElementById('courses').hidden) renderCourses();
 });
 
+/* Retour aux courses : un bouton flottant, posé quand on ouvre une fiche
+   depuis la liste. Il ramène à l'endroit de la liste où l'on était, et
+   disparaît dès qu'on revient aux courses ou qu'on choisit une autre recette. */
+var BACK=null;
+function setBack(id, y){
+  BACK = id ? {id:id, y:y||0} : null;
+  document.getElementById('backc').hidden = !BACK;
+  document.body.classList.toggle('has-back', !!BACK);
+}
+document.getElementById('backc').addEventListener('click',function(){
+  var y = BACK ? BACK.y : 0;
+  showTab('courses');
+  setTimeout(function(){
+    try{ var se=document.scrollingElement||document.documentElement; se.scrollTop=y; window.scrollTo(0,y); }catch(e){}
+  },0);
+});
+
 function showTab(name){
   if(name==='mise' && document.querySelector('.tab[data-p="mise"]').hidden) name='ing';
   document.getElementById('ing').hidden = (name!=='ing');
   document.getElementById('mise').hidden = (name!=='mise');
   document.getElementById('prep').hidden = (name!=='prep');
   document.getElementById('courses').hidden = (name!=='courses');
-  if(name==='courses') renderCourses();
+  if(name==='courses'){ renderCourses(); setBack(null); }
   document.querySelectorAll('.tab').forEach(function(t){
     t.setAttribute('aria-selected', String(t.dataset.p===name));
   });
@@ -2249,9 +2274,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.18.0";
+const APP_RELEASE="1.19.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612211152";
+const APP_VERSION="202612211300";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,

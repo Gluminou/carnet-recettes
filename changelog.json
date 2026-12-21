@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.19.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Une fiche ouverte depuis l'onglet Courses affiche un bouton « Retour aux courses », qui ramène à l'endroit de la liste où l'on était."
+    ]
+  },
+  {
     "version": "1.18.0",
     "date": "2026-12-21",
     "notes": [
