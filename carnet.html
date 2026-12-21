@@ -87,6 +87,10 @@ a.pill.ph svg{width:11px;height:11px;flex:none;stroke:currentColor;stroke-width:
 .chip button{appearance:none;border:0;background:var(--line);color:var(--ink-2);width:17px;height:17px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;padding:0}
 .chip button:hover{background:var(--accent);color:#fff}
 .srcs{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+button.go{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+button.go:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.chip button.go{width:auto;height:auto;border-radius:0;background:none;font-size:inherit;line-height:inherit;color:var(--ink)}
+.chip button.go:hover{background:none;color:var(--accent)}
 .empty{color:var(--ink-3);font-size:13.5px;line-height:1.6;padding:8px 0 20px}
 .acts{display:flex;gap:8px;margin-top:4px}
 .acts .reset{flex:1;margin-top:0}
@@ -1868,7 +1872,7 @@ function buildList(){
       var t=(rl.g[gi]&&rl.g[gi][1][ii]) ? rl.g[gi][1][ii][1] : it[1];
       if(t && e.txt.indexOf(t)<0) e.txt.push(t);
     }
-    if(e.src.indexOf(rl.n)<0) e.src.push(rl.n);
+    if(e.src.indexOf(id)<0) e.src.push(id);
   });
   var out=[];
   Object.keys(SHOP_CAT).forEach(function(c){
@@ -1957,7 +1961,7 @@ function renderCourses(){
   if(!BASKET.length){ el.innerHTML='<div class="empty">'+U.emptyC+'</div>'; return; }
   var h='<div class="bask">';
   basketRecipes().forEach(function(r){
-    h+='<span class="chip">'+r.n+'<span class="cnt">'+r.c+'</span>'+
+    h+='<span class="chip"><button class="go" data-go="'+r.id+'">'+r.n+'</button><span class="cnt">'+r.c+'</span>'+
        (HELPER?'':'<button data-rm="'+r.id+'" aria-label="x">\u00d7</button>')+'</span>';
   });
   h+='</div>';
@@ -1969,7 +1973,7 @@ function renderCourses(){
       h+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+sec.cat+'">'+CHECK+
          '<div class="item-body"><div class="item-n">'+r.name+'</div>'+
          (r.zh && LANG!=='zh'?'<div class="zh">'+r.zh+'</div>':'')+
-         '<div class="srcs">'+r.src.join(', ')+'</div></div>'+
+         '<div class="srcs">'+r.src.map(function(id){ return '<button class="go" data-go="'+id+'">'+R[id].n+'</button>'; }).join(', ')+'</div></div>'+
          '<span class="qty">'+rowQtyHtml(r.canon, r.parts)+'</span>'+
          lookBtn(r.name)+
          (HELPER?'':'<button class="cart rm" data-rk="'+r.keys.join(';')+'" title="'+U.rmL+'" aria-label="'+U.rmL+'">\u00d7</button>')+'</div>';
@@ -1981,6 +1985,15 @@ function renderCourses(){
      (HELPER?'':'<button class="reset" id="c-clear">'+U.clear+'</button>')+'</div>';
   el.innerHTML=pin(h);
 
+  /* Un nom de recette, dans les pastilles comme sous un article, ouvre sa fiche. */
+  el.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      var id=b.dataset.go; if(!R[id]) return;
+      document.getElementById('pick').value=id;
+      render(id); showTab('ing');
+    });
+  });
   el.querySelectorAll('[data-rm]').forEach(function(b){
     b.addEventListener('click',function(){
       var id=b.dataset.rm;
@@ -1990,7 +2003,7 @@ function renderCourses(){
   });
   el.querySelectorAll('.item').forEach(function(it){
     it.addEventListener('click',function(ev){
-      if(ev.target.closest('a')||ev.target.closest('.cart'))return;
+      if(ev.target.closest('a')||ev.target.closest('.cart')||ev.target.closest('[data-go]'))return;
       var on=!it.classList.contains('on');
       it.classList.toggle('on',on); set(it.dataset.k,on); cCounts();
     });
@@ -2236,9 +2249,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.17.1";
-const APP_DATE="2026-12-20";
-const APP_VERSION="202612201540";
+const APP_RELEASE="1.18.0";
+const APP_DATE="2026-12-21";
+const APP_VERSION="202612211152";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,

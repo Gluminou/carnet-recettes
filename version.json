@@ -1,8 +1,8 @@
 {
-  "v": "202612201540",
-  "version": "1.17.1",
-  "date": "2026-12-20",
+  "v": "202612211152",
+  "version": "1.18.0",
+  "date": "2026-12-21",
   "notes": [
-    "Pied de page plus compact : la ligne de synchronisation ne garde que le numéro de version, et tient sur une ligne sur téléphone."
+    "Dans l'onglet Courses, les noms de recettes (en haut et sous chaque article) ouvrent la fiche de la recette."
   ]
 }

@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.18.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Dans l'onglet Courses, les noms de recettes (en haut et sous chaque article) ouvrent la fiche de la recette."
+    ]
+  },
+  {
     "version": "1.17.1",
     "date": "2026-12-20",
     "notes": [
