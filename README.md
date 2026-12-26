@@ -8,18 +8,20 @@ GitHub Pages est activé sur le dépôt.
 
 ## Ce que contient le carnet
 
-- Un menu déroulant qui liste les recettes, groupées par cuisine
-- Un onglet Ingrédients, avec cases à cocher et compteur par groupe
-- Un onglet Préparation, avec étapes cochables et notes de technique
-- Un onglet Courses : un panier à droite de chaque ingrédient l'envoie
-  dans la liste du jour, ligne par ligne et en piochant dans plusieurs
-  recettes. Les quantités se fusionnent, se rangent par rayon, et un
-  bouton copie le tout en texte brut, prêt à coller dans WhatsApp
-- Pour les ingrédients chinois peu courants, un bouton qui ouvre une
-  recherche d'images, avec les caractères à montrer en magasin
+- **Recettes** : le plat de ce soir, la recherche, un filtre « 30 min ou
+  moins » et les fiches. Une fiche a deux volets, Ingrédients et Recette,
+  et un mode Cuisiner qui montre une étape à la fois avec ses minuteurs
+- **Semaine** : midi et soir, du mercredi au mardi. Un repas peut être
+  « les restes de » un autre, ce qui augmente les parts de l'original
+- **Courses** : les quantités de plusieurs recettes se fusionnent et se
+  rangent par rayon. Chaque article s'affiche en plein écran, en chinois,
+  pour le montrer au marchand
 
-Les cases cochées sont mémorisées par recette dans le navigateur. Une
-liste de courses en cours sur une recette n'affecte pas les autres.
+Les étapes et ingrédients cochés s'effacent au bout de 24 heures. Les
+coches de la liste de courses durent autant que la liste.
+
+La police Archivo est servie depuis `fonts/` (licence OFL) : l'app
+n'appelle aucun service de polices.
 
 ## Contraintes appliquées à toutes les recettes
 
