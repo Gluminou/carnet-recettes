@@ -25,7 +25,6 @@ liste de courses en cours sur une recette n'affecte pas les autres.
 
 - Trois couverts
 - Sans oignon, la base aromatique est remontée au cas par cas
-- Chaque recette indique comment adapter la part de l'enfant
 
 ## Où sont les recettes
 

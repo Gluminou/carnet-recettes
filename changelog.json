@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.20.0",
+    "date": "2026-12-26",
+    "notes": [
+      "Fiches : tous les conseils sont réunis dans une seule boîte sous les instructions",
+      "Fiches : les notes « Pour Chloé » ne s'affichent plus"
+    ]
+  },
+  {
     "version": "1.19.6",
     "date": "2026-12-26",
     "notes": [
