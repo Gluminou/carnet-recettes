@@ -1,16 +1,11 @@
 {
-  "v": "202612261629",
-  "version": "2.0.0",
+  "v": "202612261639",
+  "version": "2.1.0",
   "date": "2026-12-27",
   "notes": [
-    "Trois espaces en bas de l'écran : Recettes, Semaine et Courses (CUI-08). La langue, la synchronisation et la version sont dans les Réglages, la roue en haut à droite",
-    "Accueil : le plat de ce soir, le temps total de chaque plat et un filtre « 30 min ou moins » (CUI-09, CUI-05)",
-    "Fiche : quantités à gauche, préparation et instructions réunies, deux boutons en bas (CUI-10)",
-    "Cuisiner : une étape à la fois en très grand, avec ses quantités et ses minuteurs (CUI-11, CUI-01, CUI-02). Les coches s'effacent au bout de 24 h (CUI-15)",
-    "Semaine : midi et soir, du mercredi au mardi, avec les restes et la liste de courses de la semaine (CUI-06)",
-    "Courses : barre de progression, articles pris rangés en bas, « Que faut-il acheter ? » à l'ajout, et Annuler après chaque suppression (COU-07, COU-08, COU-12)",
-    "Helper : l'app s'ouvre sur sa liste, avec de grandes cases et le nom chinois en plein écran à montrer au marchand (COU-09, COU-10)",
-    "iPad : ingrédients à gauche, recette à droite (CUI-12). Textes et boutons plus grands partout (CUI-13)",
-    "Pinyin ajouté sous les noms chinois qui n'en avaient pas (LOC-01), « Avec quoi le servir » traduit (LOC-03), polices servies par l'app (TEC-06)"
+    "Chaque préparation n'est plus écrite qu'une fois : d'abord « Avant de commencer », puis les instructions, sans répétition",
+    "Des minuteurs pour les temps de repos et de marinade, dès la préparation",
+    "Un accompagnement proposé sur les 75 fiches",
+    "Correction : dans quelques fiches, une étape pouvait rappeler la quantité d'un autre ingrédient au nom proche (beurre des crêpes, maïzena de la soupe aigre-piquante, lait des donuts)"
   ]
 }

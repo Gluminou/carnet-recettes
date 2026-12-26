@@ -75,6 +75,19 @@ for (const id of Object.keys(FR)) {
     if (ta !== tb) dire(id, 'étape ' + (i + 1) + ', chiffres divergents dans l\'astuce', `FR [${ta}] vs EN [${tb}]`);
   });
 
+  // Une préparation s'écrit « texte|durée|pourquoi » : les trois se comparent.
+  (f.pr || []).forEach((t, i) => {
+    const a = String(t).split('|'), b = String((e.pr || [])[i] || '').split('|');
+    a.forEach((x, k) => {
+      if (nombres(x) !== nombres(b[k] || '')) dire(id, 'préparation ' + (i + 1) + ', chiffres divergents', `FR: ${x}\n      EN: ${b[k] || ''}`);
+    });
+    [['EN', e], ['ZH', (R.R_ZH || {})[id]], ['TL', (R.R_TL || {})[id]]].forEach(([l, x]) => {
+      if (!x) return;
+      const c = String((x.pr || [])[i] || '').split('|');
+      if (!!a[1] !== !!c[1] || !!a[2] !== !!c[2]) dire(id, 'préparation ' + (i + 1) + `, durée ou astuce d'un seul côté (${l})`, a[0]);
+    });
+  });
+
   f.g.forEach((grp, gi) => grp[1].forEach((it, ii) => {
     const ei = e.g[gi][1][ii];
     if (nombres(it[1]) !== nombres(ei[1]))
@@ -107,7 +120,7 @@ for (const id of Object.keys(FR)) {
     const nomme = (ou, t) => { if (OIGNON.test(sansCiboule(t))) alerte(ou, t); };
     const explique = (ou, t) => { if (OIGNON.test(sansCiboule(t)) && !ABSENT.test(t)) alerte(ou, t); };
     x.g.forEach(g => g[1].forEach(it => { nomme('ingrédient', it[0]); explique('astuce', (it[2] || {}).t || ''); }));
-    [...(x.pr || []), ...x.s].forEach(t => { nomme('geste', corps(t)); explique('astuce', astuce(t)); });
+    [...(x.pr || []), ...x.s].forEach(t => { nomme('geste', corps(t)); explique('astuce', String(t).split('|').slice(1).join(' ')); });
     (x.no || []).forEach(n => explique('note', n[0] + ' ' + n[1]));
     explique('conclusion', x.p || '');
   });
@@ -145,7 +158,7 @@ const GESTES = ['entaill', 'incis', 'ecum', 'degaz', 'claqu', 'flamb', 'tamis',
   'deglac', 'petri', 'panur', 'blanchi'];
 for (const id of Object.keys(FR)) {
   const f = FR[id];
-  const etapes = sansAccent(f.s.join(' ') + ' ' + f.g.map(g => g[1].map(i => i[0] + ' ' + ((i[2] || {}).t || '')).join(' ')).join(' '));
+  const etapes = sansAccent((f.pr || []).join(' ') + ' ' + f.s.join(' ') + ' ' + f.g.map(g => g[1].map(i => i[0] + ' ' + ((i[2] || {}).t || '')).join(' ')).join(' '));
   (f.no || []).forEach((n, i) => {
     if (noteEnfant(n)) return;
     const texte = sansAccent(n[0] + ' ' + n[1]);

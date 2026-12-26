@@ -132,6 +132,14 @@ l'application sont indexées par position, donc une ligne en plus d'un
 seul côté ferait silencieusement correspondre les coches aux mauvaises
 lignes, sans message d'erreur et sans que personne le remarque.
 
+## Préparation et instructions
+
+Une fiche a deux temps, et rien n'est écrit deux fois : `pr` (« Avant de
+commencer », tout ce qui se fait avant la cuisson) puis `s` (les
+instructions). Une étape s'écrit `texte|pourquoi`, une préparation
+`texte|durée|pourquoi`, la durée pouvant rester vide (`texte||pourquoi`).
+La durée d'une préparation donne un minuteur au début du mode Cuisiner.
+
 ## Auditer les fiches
 
     node audit.js recipes.json     # dans le dépôt privé

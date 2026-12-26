@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-27",
+    "notes": [
+      "Chaque préparation n'est plus écrite qu'une fois : d'abord « Avant de commencer », puis les instructions, sans répétition",
+      "Des minuteurs pour les temps de repos et de marinade, dès la préparation",
+      "Un accompagnement proposé sur les 75 fiches",
+      "Correction : dans quelques fiches, une étape pouvait rappeler la quantité d'un autre ingrédient au nom proche (beurre des crêpes, maïzena de la soupe aigre-piquante, lait des donuts)"
+    ]
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-27",
     "notes": [

@@ -1738,6 +1738,9 @@ function qtyMarks(id){
   var seen={};
   out.forEach(function(m){ (seen[m.k]=seen[m.k]||{})[m.gi+'|'+m.ii]=1; });
   out=out.filter(function(m){ return Object.keys(seen[m.k]).length===1; });
+  /* ni « beurre » (pour la poêle) quand la fiche a aussi du « beurre fondu » :
+     une quantité absente vaut mieux qu'une quantité fausse */
+  out=out.filter(function(m){ return !out.some(function(o){ return (o.gi!==m.gi||o.ii!==m.ii) && o.k!==m.k && o.k.indexOf(m.k)>=0; }); });
   out.sort(function(a,b){ return b.n-a.n; });
   return out;
 }
@@ -2191,10 +2194,11 @@ function ingHtml(id){
     return '<div class="sec"><h2>'+pin(g[0])+'</h2>'+g[1].map(function(_,ii){ return ingRow(id,gi,ii,n++); }).join('')+'</div>';
   }).join('');
 }
+/* Une étape : « texte|pourquoi ». Une préparation : « texte|durée|pourquoi ». */
 function stepRow(id,kind,i,t){
-  var p=t.split('|'), k=key(id,kind,i), on=get(k);
+  var p=t.split('|'), why=p[kind==='m'?2:1], k=key(id,kind,i), on=get(k);
   return '<button type="button" class="stp'+(on?' on':'')+'" data-a="ck" data-k="'+k+'" data-n="'+(i+1)+'" aria-pressed="'+on+'"><span class="no">'+(on?ic('ok'):i+1)+'</span><span class="tx"><span class="x">'+pin(withQty(id,p[0]))+'</span>'+
-    (p[1]?(kind==='m'?' <span class="when">'+p[1]+'</span>':'<small>'+pin(p[1])+'</small>'):'')+'</span></button>';
+    (kind==='m'&&p[1]?' <span class="when">'+p[1]+'</span>':'')+(why?'<small>'+pin(why)+'</small>':'')+'</span></button>';
 }
 function recHtml(id){
   var r=R[id], h='', tips=(r.no||[]).filter(function(nt){return !isKidNote(nt);});
@@ -2524,7 +2528,7 @@ function drawCook(){
 }
 function drawLaunch(){
   if(SCREEN!=='cook'||!$('launch')) return;
-  var i=COOK.i, src=i?R_FR[cur].s[i-1].split('|')[0]:'', ds=durations(src).filter(function(s){ return !TIMERS.some(function(t){ return t.id===cur&&t.i===i&&t.d===s; }); });
+  var i=COOK.i, src=i?R_FR[cur].s[i-1].split('|')[0]:R_FR[cur].pr.map(function(t){ return t.split('|')[1]||''; }).join(' ; '), ds=durations(src).filter(function(s){ return !TIMERS.some(function(t){ return t.id===cur&&t.i===i&&t.d===s; }); });
   $('launch').innerHTML=ds.length?'<div class="launch">'+ds.map(function(s){ return '<button type="button" class="btn line" data-a="launch" data-s="'+s+'">'+ic('time')+fill(U.launch,{n:durLabel(s)})+'</button>'; }).join('')+'</div>':'';
 }
 
@@ -2722,9 +2726,9 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="2.0.0";
+const APP_RELEASE="2.1.0";
 const APP_DATE="2026-12-27";
-const APP_VERSION="202612261629";
+const APP_VERSION="202612261639";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
