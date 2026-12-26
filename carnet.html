@@ -1515,7 +1515,7 @@ try{
        indéfiniment. On efface donc la liste locale, les quantités et la
        mémoire de synchronisation, pour que le prochain tour reprenne la liste
        partagée telle quelle. */
-    ['carnet-basket','carnet-qty','carnet-serves','gsync.state.carnet-recettes'].forEach(function(k){ localStorage.removeItem(k); });
+    ['carnet-basket','carnet-list','carnet-qty','carnet-serves','gsync.state.carnet-recettes'].forEach(function(k){ localStorage.removeItem(k); });
     Object.keys(localStorage).filter(function(k){ return k.indexOf('ck-')===0; }).forEach(function(k){ localStorage.removeItem(k); });
   }
   else if(_q==='0') localStorage.removeItem('carnet-role');
@@ -1773,7 +1773,55 @@ try{
   if(changed) BASKET=out;
 })();
 
-function saveBasket(){ try{localStorage.setItem('carnet-basket',JSON.stringify(BASKET));}catch(e){} }
+function saveBasket(){
+  try{
+    localStorage.setItem('carnet-basket',JSON.stringify(BASKET));
+    /* Liste vide : la prochaine sera une nouvelle liste. Ce repère se synchronise,
+       pour que le téléphone de la helper oublie ses ratures même s'il n'a jamais
+       vu la liste vide entre deux courses. */
+    if(!BASKET.length) localStorage.setItem('carnet-list', String(Date.now()));
+  }catch(e){}
+  pruneShop();
+}
+
+/* Une coche de la liste retient les lignes de recettes qu'elle couvre
+   (« recette|groupe|rang », séparées par des points-virgules). Un article déjà
+   acheté redevient à acheter si une recette ajoutée ensuite en demande encore.
+   La valeur « 1 » vient des versions d'avant et couvre tout. */
+function shopKey(canon){ return CK+'shop-'+canon.replace(/\s+/g,'_'); }
+function shopGet(k, keys){
+  var v=null; try{ v=localStorage.getItem(k); }catch(e){}
+  if(!v || v==='0') return false;
+  if(v==='1') return true;
+  var had=v.split(';');
+  return keys.every(function(x){ return had.indexOf(x)>=0; });
+}
+function shopSet(k, keys, on){ try{ localStorage.setItem(k, on ? keys.join(';') : '0'); }catch(e){} }
+
+/* Un article qui n'est plus sur la liste perd sa coche et sa quantité corrigée :
+   sinon il revient déjà rayé, ou avec le nombre de la fois d'avant. */
+function pruneShop(){
+  if(!CONTENT) return;
+  try{
+    var pre=CK+'shop-', here={}, canons={};
+    if(HELPER){
+      var ep=localStorage.getItem('carnet-list')||'';
+      if((localStorage.getItem('hk-list')||'')!==ep){
+        Object.keys(localStorage).forEach(function(k){ if(k.indexOf(pre)===0) localStorage.removeItem(k); });
+        localStorage.setItem('hk-list', ep);
+      }
+    }
+    BASKET.forEach(function(x){
+      var p=x.split('|'), r=R_FR[p[0]], l=r&&r.g[+p[1]]&&r.g[+p[1]][1][+p[2]], c=l&&SHOP_ALIAS[l[0]];
+      if(c){ here[shopKey(c)]=1; canons[c]=1; }
+    });
+    Object.keys(localStorage).forEach(function(k){ if(k.indexOf(pre)===0 && !here[k]) localStorage.removeItem(k); });
+    if(!HELPER){
+      var gone=Object.keys(QTY_OVER).filter(function(c){ return !canons[c]; });
+      if(gone.length){ gone.forEach(function(c){ delete QTY_OVER[c]; }); saveQty(); }
+    }
+  }catch(e){}
+}
 
 /* Quantités corrigées à la main, par ingrédient canonique puis par unité.
    Le total calculé est juste arithmétiquement mais pas toujours au regard de
@@ -1983,8 +2031,8 @@ function renderCourses(){
   L.forEach(function(sec){
     h+='<div class="sec"><div class="sec-h"><span class="sec-t">'+sec.label+'</span><span class="sec-n" data-c="'+sec.cat+'"></span></div>';
     sec.rows.forEach(function(r,i){
-      var k=CK+'shop-'+r.canon.replace(/\s+/g,'_');
-      h+='<div class="item'+(get(k)?' on':'')+'" data-k="'+k+'" data-grp="'+sec.cat+'">'+CHECK+
+      var k=shopKey(r.canon);
+      h+='<div class="item'+(shopGet(k,r.keys)?' on':'')+'" data-k="'+esc(k)+'" data-keys="'+r.keys.join(';')+'" data-grp="'+sec.cat+'">'+CHECK+
          '<div class="item-body"><div class="item-n">'+r.name+'</div>'+
          (r.zh && LANG!=='zh'?'<div class="zh">'+r.zh+'</div>':'')+
          '<div class="srcs">'+r.src.map(function(id){ return '<button class="go" data-go="'+id+'">'+R[id].n+'</button>'; }).join(', ')+'</div></div>'+
@@ -2021,7 +2069,7 @@ function renderCourses(){
     it.addEventListener('click',function(ev){
       if(ev.target.closest('a')||ev.target.closest('.cart')||ev.target.closest('[data-go]'))return;
       var on=!it.classList.contains('on');
-      it.classList.toggle('on',on); set(it.dataset.k,on); cCounts();
+      it.classList.toggle('on',on); shopSet(it.dataset.k, it.dataset.keys.split(';'), on); cCounts();
     });
   });
   el.querySelectorAll('.qn[contenteditable]').forEach(function(q){
@@ -2107,6 +2155,12 @@ document.getElementById('backc').addEventListener('click',function(){
   },0);
 });
 
+/* L'onglet ouvert, pour y rester quand on redessine la page. */
+function curTab(){
+  var t=document.querySelector('.tab[aria-selected="true"]');
+  return t ? t.dataset.p : 'ing';
+}
+
 function showTab(name){
   if(name==='mise' && document.querySelector('.tab[data-p="mise"]').hidden) name='ing';
   document.getElementById('ing').hidden = (name!=='ing');
@@ -2143,6 +2197,7 @@ function boot(keep){
     HELPER ? U.brand+' · '+U.hmode : U.brand+' · '+Object.keys(R).length+' '+U.count;
   /* Une recette disparue du carnet ne doit pas laisser de lignes fantômes. */
   BASKET=BASKET.filter(function(k){ return !!R[k.split('|')[0]]; });
+  pruneShop();
   syncAdd();
   if(!document.getElementById('courses').hidden) renderCourses();
 }
@@ -2162,7 +2217,7 @@ document.getElementById('meta').addEventListener('change',function(e){
   if(!isFinite(v) || v<=0) return;
   if(v===baseOf(cur)) delete SERVES[cur]; else SERVES[cur]=v;
   saveServes();
-  var tab = !document.getElementById('courses').hidden ? 'courses' : document.getElementById('prep').hidden ? 'ing' : 'prep';
+  var tab = curTab();
   render(cur);
   showTab(tab);
 });
@@ -2170,7 +2225,7 @@ document.getElementById('meta').addEventListener('change',function(e){
 document.getElementById('lang').addEventListener('click',function(e){
   var b = e.target.closest('button[data-l]');
   if(!b || b.dataset.l === LANG || LANGS.indexOf(b.dataset.l) < 0) return;
-  var tab = document.getElementById('prep').hidden ? 'ing' : 'prep';
+  var tab = curTab();
   var keep = document.getElementById('pick').value;
   LANG = b.dataset.l;
   try{localStorage.setItem(LKEY,LANG);}catch(e){}
@@ -2262,7 +2317,7 @@ if(CONTENT) bootLang(null); // sans les recettes, sync.js affiche l'écran de cl
 var _syncRedraw=0;
 window.addEventListener('storage',function(e){
   var k=e.key||'';
-  if(k!=='carnet-basket' && k!=='carnet-qty' && k!=='carnet-lang' && k!=='carnet-serves' && k.indexOf('ck-')!==0) return;
+  if(k!=='carnet-basket' && k!=='carnet-list' && k!=='carnet-qty' && k!=='carnet-lang' && k!=='carnet-serves' && k.indexOf('ck-')!==0) return;
   if(k==='carnet-basket'){
     try{ var b=JSON.parse(localStorage.getItem('carnet-basket')||'[]');
       BASKET=Array.isArray(b)?b.filter(function(x){ return typeof x==='string' && x.indexOf('|')>=0; }):[]; }catch(x){ BASKET=[]; }
@@ -2272,7 +2327,7 @@ window.addEventListener('storage',function(e){
   if(k==='carnet-lang'){ if(HELPER) return; var l=localStorage.getItem('carnet-lang'); if(LANGS.indexOf(l)>=0) LANG=l; }
   clearTimeout(_syncRedraw);
   _syncRedraw=setTimeout(function(){
-    var tab = !document.getElementById('courses').hidden ? 'courses' : document.getElementById('prep').hidden ? 'ing' : 'prep';
+    var tab = curTab();
     var y = window.scrollY;
     bootLang(document.getElementById('pick').value);
     showTab(tab);
@@ -2282,16 +2337,16 @@ window.addEventListener('storage',function(e){
 
 </script>
 <script>
-const APP_RELEASE="1.20.0";
-const APP_DATE="2026-12-26";
-const APP_VERSION="202612261153";
+const APP_RELEASE="1.20.1";
+const APP_DATE="2026-12-27";
+const APP_VERSION="202612261617";
 </script>
 <script>
 /* Ce qui se synchronise entre appareils : panier, quantités corrigées,
    ingrédients cochés et langue, plus les recettes elles-mêmes (carnet-content).
    La recette ouverte en dernier reste propre à chaque appareil. Données dans le
    dépôt privé Gluminou/carnet-recettes-data. */
-const APP_SYNC={app:"carnet-recettes",keys:["carnet-basket","carnet-qty","carnet-lang","carnet-serves"],prefixes:["ck-"],content:"carnet-content"};
+const APP_SYNC={app:"carnet-recettes",keys:["carnet-basket","carnet-list","carnet-qty","carnet-lang","carnet-serves"],prefixes:["ck-"],content:"carnet-content"};
 </script>
 <div id="app-updates"></div>
 <script src="sync.js"></script>

@@ -1,9 +1,9 @@
 {
-  "v": "202612261153",
-  "version": "1.20.0",
-  "date": "2026-12-26",
+  "v": "202612261617",
+  "version": "1.20.1",
+  "date": "2026-12-27",
   "notes": [
-    "Fiches : tous les conseils sont réunis dans une seule boîte sous les instructions",
-    "Fiches : les notes « Pour Chloé » ne s'affichent plus"
+    "Courses : un article déjà acheté ne revient plus rayé dans la liste suivante (COU-11)",
+    "Changer de langue, de parts ou recevoir une synchronisation laisse sur l'onglet ouvert (CUI-14)"
   ]
 }

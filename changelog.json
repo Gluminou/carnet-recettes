@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.20.1",
+    "date": "2026-12-27",
+    "notes": [
+      "Courses : un article déjà acheté ne revient plus rayé dans la liste suivante (COU-11)",
+      "Changer de langue, de parts ou recevoir une synchronisation laisse sur l'onglet ouvert (CUI-14)"
+    ]
+  },
+  {
     "version": "1.20.0",
     "date": "2026-12-26",
     "notes": [
