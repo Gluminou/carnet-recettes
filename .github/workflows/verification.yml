@@ -49,3 +49,6 @@ jobs:
       # originaux dans Gluminou/app-common, et installation sur l'écran d'accueil complète.
       - name: Système commun des apps
         run: node .github/check-common.mjs .
+      # Les fiches sont dans le dépôt privé, qui lance le même contrôle avec elles.
+      - name: Aucun caractère chinois sans pinyin (interface et articles de courses)
+        run: node tools/pinyin.mjs

@@ -42,14 +42,26 @@ const VIDES = new Set(['pour', 'avec', 'dans', 'sans', 'cm', 'chair', 'morceaux'
   'lamelles', 'lanieres', 'haché', 'hachée', 'hachés', 'écrasé', 'ciselée', 'émincé',
   'coupé', 'coupée', 'frais', 'fraîche', 'sèche', 'séchés', 'entier', 'entières']);
 function motsCles(nom) {
-  return nom.toLowerCase()
+  return nom.toLowerCase().replace(/œ/g, 'oe')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[,(].*$/, '')
     .split(/[\s'’]+/)
     .filter(w => w.length > 2 && !VIDES.has(w))
     .map(w => w.replace(/s$/, '').slice(0, 5));
 }
-const sansAccent = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const sansAccent = t => t.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// --- oignon --------------------------------------------------------------
+const OIGNON = /oignon|échalote|onion|shallot|sibuyas|洋葱|洋蔥|葱头|蔥頭/i;
+// La ciboule n'est pas un oignon, même si l'anglais et le tagalog l'appellent ainsi.
+const sansCiboule = t => String(t).replace(/(spring|green) onions?|sibuyas na mura|murang sibuyas|dahon ng sibuyas/gi, '');
+const ABSENT = /\b(sans|pas d|remplac|jamais|(à|prend[^.]*) la place|au lieu|d'origine|aurait|apportai|donnait|apporterai|classique)|\b(no|not|without|instead|replac|stands? in|in place|takes [^.]* place|never|used to|original|would|classic)|\b(wala|hindi|kapalit|pumapalit|pinapalitan|palitan|sa halip|kinukuha[^.]* puwesto|orihinal|klasik)|不放|没有|沒有|不用|代替|替|顶|取代|原方|原版|经典|传统/i;
+
+// Un ingrédient n'est pas toujours nommé par son nom dans les gestes.
+const SYNONYMES = { sel: ['saler', 'salez', 'sale'], poivr: ['poivr'], gruye: ['fromage'], comte: ['fromage'], parme: ['fromage'] };
+
+// Les notes « Pour Chloé » ne s'affichent plus : on ne les juge pas.
+const noteEnfant = n => !!n[2] || n[0].trim() === 'Pour Chloé';
 
 for (const id of Object.keys(FR)) {
   const f = FR[id], e = EN[id];
@@ -85,15 +97,20 @@ for (const id of Object.keys(FR)) {
     dire(id, 'temps de la fiche divergents', `FR ${f.prep} / ${f.cook}   vs   EN ${e.prep} / ${e.cook}`);
 
   // --- 2. oignon et échalote, proscrits ---
-  const plat = (JSON.stringify(f) + JSON.stringify(e)).replace(/\\"/g, '"');
-  const re = /.{0,60}(oignons?|échalotes?|shallots?|onions?).{0,45}/gi;
-  const trouve = [];
-  let m;
-  while ((m = re.exec(plat))) {
-    if (/spring onion|ciboule|oignon de la recette|sans oignon|l'oignon de|à l'oignon émincé|no onion|the onion of|thinly sliced onion/i.test(m[0])) continue;
-    trouve.push(m[0].trim());
-  }
-  if (trouve.length) dire(id, 'OIGNON OU ÉCHALOTE', [...new Set(trouve)].slice(0, 2).join('  //  '));
+  // Une note qui dit ce qui remplace l'oignon est exigée par la maison : ce
+  // n'est pas un signalement. Un oignon dans la liste d'ingrédients ou dans
+  // un geste en est toujours un ; dans une note, une astuce ou la conclusion,
+  // seulement si rien, dans ce texte, ne dit qu'il est absent ou remplacé.
+  [['FR', f], ['EN', e], ['TL', R.R_TL && R.R_TL[id]], ['ZH', R.R_ZH && R.R_ZH[id]]].forEach(([langue, x]) => {
+    if (!x) return;
+    const alerte = (ou, t) => dire(id, `OIGNON OU ÉCHALOTE (${langue}, ${ou})`, String(t).slice(0, 160));
+    const nomme = (ou, t) => { if (OIGNON.test(sansCiboule(t))) alerte(ou, t); };
+    const explique = (ou, t) => { if (OIGNON.test(sansCiboule(t)) && !ABSENT.test(t)) alerte(ou, t); };
+    x.g.forEach(g => g[1].forEach(it => { nomme('ingrédient', it[0]); explique('astuce', (it[2] || {}).t || ''); }));
+    [...(x.pr || []), ...x.s].forEach(t => { nomme('geste', corps(t)); explique('astuce', astuce(t)); });
+    (x.no || []).forEach(n => explique('note', n[0] + ' ' + n[1]));
+    explique('conclusion', x.p || '');
+  });
 
   // --- 3. un ingrédient listé doit se retrouver dans les étapes ---
   // Les composants d'une sauce ou d'une marinade sont employés en bloc
@@ -101,14 +118,14 @@ for (const id of Object.keys(FR)) {
   // déroulé : les uns comme les autres ne sont pas des oublis.
   const COLLECTIFS = /sauce|marinade|assaisonnement|seasoning|aromates|pour finir|le reste|to finish|accompagnement/i;
   const GARNITURES = /^(riz|nouilles|pain|rice|noodles|bread)/i;
-  const texteFR = sansAccent(f.s.join(' ') + ' ' + (f.no || []).map(n => n[0] + ' ' + n[1]).join(' '));
+  const texteFR = sansAccent((f.pr || []).join(' ') + ' ' + f.s.join(' ') + ' ' + (f.no || []).map(n => n[0] + ' ' + n[1]).join(' '));
   f.g.forEach(grp => {
     if (COLLECTIFS.test(grp[0])) return;
     grp[1].forEach(it => {
       if (GARNITURES.test(it[0])) return;
       const mots = motsCles(it[0]);
       if (!mots.length) return;
-      if (!mots.some(w => texteFR.includes(w)))
+      if (!mots.some(w => [w, ...(SYNONYMES[w] || [])].some(m => new RegExp('\\b' + m).test(texteFR))))
         dire(id, 'ingrédient listé mais absent des étapes', `${it[0]} (${it[1]})`);
     });
   });
@@ -130,6 +147,7 @@ for (const id of Object.keys(FR)) {
   const f = FR[id];
   const etapes = sansAccent(f.s.join(' ') + ' ' + f.g.map(g => g[1].map(i => i[0] + ' ' + ((i[2] || {}).t || '')).join(' ')).join(' '));
   (f.no || []).forEach((n, i) => {
+    if (noteEnfant(n)) return;
     const texte = sansAccent(n[0] + ' ' + n[1]);
     GESTES.forEach(g => {
       // Frontière de mot : sans elle, « éventailler » déclenche « entailler ».
@@ -199,3 +217,6 @@ for (const id of Object.keys(parId)) {
   console.log();
 }
 if (!out.length) console.log('Rien à signaler.');
+
+// Plus de bruit connu : le moindre signalement est à trancher, et bloque.
+if (out.length) process.exitCode = 1;

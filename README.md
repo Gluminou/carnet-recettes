@@ -144,9 +144,13 @@ dans les étapes.
 Elle ne compare que les chiffres écrits en chiffres. Les nombres en
 toutes lettres ne se traduisent pas un pour un, « en deux » devient
 « halve » et « une quinzaine » devient « about fifteen », et les
-comparer noyait la sortie sous les faux positifs. Il en reste une
-poignée, toujours les mêmes, principalement les notes qui expliquent
-pourquoi l'oignon a été retiré.
+comparer noyait la sortie sous les faux positifs.
+
+Un oignon dans la liste d'ingrédients ou dans un geste est toujours
+signalé. Dans une note, il ne l'est que si rien n'y dit qu'il est absent
+ou remplacé : les notes qui l'expliquent sont une règle de la maison.
+Le carnet n'a plus aucun signalement connu : le premier qui apparaît est
+un vrai problème, et le script sort en erreur.
 
 Elle signale aussi les notes qui recommandent un geste qu'aucune étape ne
 fait. C'est déjà arrivé à une fiche : une étape avait
@@ -154,11 +158,27 @@ fait. C'est déjà arrivé à une fiche : une étape avait
 fiche conseillait en note ce que l'étape interdisait. La liste de gestes
 est volontairement courte, limitée aux gestes structurels, parce que des
 mots comme « tremper » ou « mariner » reviennent légitimement dans les
-notes de variante et de conservation. Deux faux positifs connus
-subsistent, un blanchiment facultatif et une comparaison entre deux panures.
+notes de variante et de conservation.
 
 Le script ne sait pas cuisiner. Il attrape les incohérences mécaniques,
 pas les erreurs de technique ni les contradictions de sens.
+
+## Contrôler le pinyin
+
+    node tools/pinyin.mjs ../carnet-recettes-data/recipes.json
+
+Ouvre la page dans un navigateur et vérifie que chaque suite chinoise
+affichée est suivie de son pinyin, en français, anglais et tagalog. Sans
+argument, ne contrôle que l'interface et les articles de courses.
+
+## Vérifier l'artifact
+
+    node tools/artifact.mjs liste.json
+
+L'app installée sur les téléphones est servie par un artifact Claude, qui
+a déjà pris du retard sur ce dépôt. `liste.json` est la réponse de
+l'outil `list_files` sur cet artifact. Une publication n'est terminée que
+lorsque ce script dit « Artifact à jour ».
 
 ## Versions
 
